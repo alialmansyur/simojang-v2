@@ -3,10 +3,8 @@
 namespace App\Controllers\Apps\Services;
 
 use App\Controllers\BaseController;
-use CodeIgniter\HTTP\ResponseInterface;
 use App\Models\Apps\Services\KompetensiModel;
 use App\Models\Apps\AppsModel;
-use PhpOffice\PhpSpreadsheet\IOFactory; 
 use App\Libraries\ExcelUploader;
 use App\Libraries\DataTablesLib;
 
@@ -18,18 +16,28 @@ class Kompetensi extends BaseController
     protected $dataTables;
 
     public function __construct()
-    { 
+    {
         $this->kompetensimodel = new KompetensiModel();
         $this->apps = new AppsModel();
         $this->uploader = new ExcelUploader();
         $this->dataTables = new DataTablesLib();
-    } 
+    }
 
+    public function getOptions()
+    {
+        return $this->response->setJSON([
+            'status' => true,
+            'jabatan_options' => $this->kompetensimodel->getJabatanOptions(),
+            'years' => $this->kompetensimodel->getYearOptions(),
+            'sumber_options' => ['CACT', 'Integrasi Data', 'ProASN'],
+        ]);
+    }
 
-
-    public function getData(){
+    public function getData()
+    {
         $bulan = $this->request->getPost('bulan');
         $category = trim((string) ($this->request->getPost('category') ?? ''));
+        $jenisJabatan = trim((string) ($this->request->getPost('jenis_jabatan') ?? ''));
         $periodYear = (int) ($this->request->getPost('period_year') ?? 0);
 
         if (!is_array($bulan)) {
@@ -41,9 +49,10 @@ class Kompetensi extends BaseController
         }));
 
         $builder = $this->kompetensimodel->getBuilder('recap-kompetensi', [
-            'bulan'       => $bulan,
-            'category'    => $category,
-            'period_year' => $periodYear,
+            'bulan'         => $bulan,
+            'category'      => $category,
+            'jenis_jabatan' => $jenisJabatan,
+            'period_year'   => $periodYear,
         ]);
 
         $columns = [
@@ -54,6 +63,11 @@ class Kompetensi extends BaseController
             ['data' => 'wilayah', 'search' => false, 'order' => false],
             ['data' => 'kanreg', 'search' => false, 'order' => false],
             ['data' => 'logo', 'search' => false, 'order' => false],
+            ['data' => 'tahun', 'search' => 'a.tahun', 'order' => 'a.tahun'],
+            ['data' => 'jabatan_id', 'search' => false, 'order' => false],
+            ['data' => 'jenis_jabatan_nama', 'search' => 'j.jenis_jabatan_nama', 'order' => 'j.jenis_jabatan_nama'],
+            ['data' => 'jenis_kelompok_jabatan', 'search' => 'j.jenis_kelompok_jabatan', 'order' => 'j.jenis_kelompok_jabatan'],
+            ['data' => 'jenjang_jf', 'search' => 'j.jenjang_jf', 'order' => 'j.jenjang_jf'],
             ['data' => 'tanggal', 'search' => 'a.tanggal', 'order' => 'a.tanggal'],
             ['data' => 'metode', 'search' => 'a.metode', 'order' => 'a.metode'],
             ['data' => 'total_peserta', 'search' => false, 'order' => 'a.total_peserta'],
@@ -71,6 +85,7 @@ class Kompetensi extends BaseController
     {
         $bulan = $this->request->getPost('bulan');
         $category = trim((string) ($this->request->getPost('category') ?? ''));
+        $jenisJabatan = trim((string) ($this->request->getPost('jenis_jabatan') ?? ''));
         $periodYear = (int) ($this->request->getPost('period_year') ?? 0);
 
         if (!is_array($bulan)) {
@@ -84,34 +99,72 @@ class Kompetensi extends BaseController
         return $this->response->setJSON([
             'status' => true,
             'summary' => $this->kompetensimodel->getSummary($bulan, [
-                'category'    => $category,
-                'period_year' => $periodYear,
+                'category'      => $category,
+                'jenis_jabatan' => $jenisJabatan,
+                'period_year'   => $periodYear,
             ]),
         ]);
-    } 
+    }
 
-    public function storeData(){
+    public function storeData()
+    {
         $sess = session()->get();
-        $key  = $this->request->getPost('key');
-        $instansi   = $this->request->getPost('instansi');
-        $tanggal    = $this->request->getPost('tanggal');
-        $metode     = $this->request->getPost('metode');
-        $total_peserta  = $this->request->getPost('total_peserta');
-    
-        if (!$tanggal || !$instansi || !$metode) {
-            return $this->response->setJSON([
-                'status' => 'error',
-                'message' => 'Data tidak lengkap. Semua kolom wajib diisi.'
-            ]);
-        } 
+        $key = trim((string) ($this->request->getPost('key') ?? ''));
+        $instansi = (int) ($this->request->getPost('instansi') ?? 0);
+        $tahun = (int) ($this->request->getPost('tahun') ?? 0);
+        $tanggal = trim((string) ($this->request->getPost('tanggal') ?? ''));
+        $metode = trim((string) ($this->request->getPost('metode') ?? $this->request->getPost('sumber') ?? ''));
+        $totalPeserta = (int) ($this->request->getPost('total_peserta') ?? $this->request->getPost('jumlah_pns') ?? 0);
 
-        // Update single record
-        if (!empty($key)) {
+        $jabatanId = (int) ($this->request->getPost('jabatan_id') ?? 0);
+        $jenisJabatan = trim((string) ($this->request->getPost('jenis_jabatan_nama') ?? ''));
+        $kelompokJabatan = trim((string) ($this->request->getPost('jenis_kelompok_jabatan') ?? ''));
+        $jenjangJf = trim((string) ($this->request->getPost('jenjang_jf') ?? ''));
+
+        if ($tahun < 2000 && $tanggal !== '') {
+            $tahun = (int) substr($tanggal, 0, 4);
+        }
+        if ($tanggal === '' && $tahun > 2000) {
+            $tanggal = sprintf('%04d-01-01', $tahun);
+        }
+
+        if ($instansi <= 0 || $tahun < 2000 || $metode === '') {
+            return $this->response->setStatusCode(422)->setJSON([
+                'status'  => 'error',
+                'message' => 'Instansi, tahun, dan sumber data wajib diisi.',
+            ]);
+        }
+
+        if ($jabatanId <= 0 && $jenisJabatan !== '' && $kelompokJabatan !== '') {
+            $jabatanId = (int) ($this->kompetensimodel->resolveJabatanId($jenisJabatan, $kelompokJabatan, $jenjangJf) ?? 0);
+        }
+        if ($jabatanId <= 0) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'status'  => 'error',
+                'message' => 'Jenis jabatan, kelompok jabatan, dan jenjang JF wajib dipilih dari referensi yang valid.',
+            ]);
+        }
+
+        $normalizedSumber = strtolower(str_replace(' ', '', $metode));
+        if ($normalizedSumber === 'proasn') {
+            $metode = 'ProASN';
+            $targetRow = $this->kompetensimodel->getProasnTargetForInstansiYear($tahun, $instansi);
+            if (!$targetRow || (int) ($targetRow['target_pns'] ?? 0) <= 0) {
+                return $this->response->setStatusCode(422)->setJSON([
+                    'status'  => 'error',
+                    'message' => "Target ProASN tahun {$tahun} untuk instansi ini wajib ditetapkan terlebih dahulu pada tab Target ProASN.",
+                ]);
+            }
+        }
+
+        if ($key !== '') {
             $updateData = [
-                'instansi_id'   => is_array($instansi) ? $instansi[0] : $instansi,
-                'tanggal'       => is_array($tanggal) ? $tanggal[0] : $tanggal,
-                'metode'        => is_array($metode) ? $metode[0] : $metode,
-                'total_peserta' => (int) (is_array($total_peserta) ? $total_peserta[0] : $total_peserta),
+                'instansi_id'   => $instansi,
+                'tahun'         => $tahun,
+                'jabatan_id'    => $jabatanId,
+                'tanggal'       => $tanggal,
+                'metode'        => $metode,
+                'total_peserta' => $totalPeserta,
                 'updated_by'    => $sess['username'] ?? 'system',
                 'updated_at'    => date('Y-m-d H:i:s'),
             ];
@@ -123,57 +176,37 @@ class Kompetensi extends BaseController
             }
 
             return $this->response->setJSON([
-                'status' => 'success',
-                'message' => 'Data penilaian kompetensi berhasil diperbarui.'
+                'status'  => 'success',
+                'message' => 'Data penilaian kompetensi berhasil diperbarui.',
             ]);
         }
 
-        if (!is_array($instansi)) {
-            $instansi = [$instansi];
-            $tanggal = [$tanggal];
-            $metode = [$metode];
-            $total_peserta = [$total_peserta];
-        }
+        $this->apps->insertBatchData([[
+            'uid'           => bin2hex(random_bytes(16)),
+            'instansi_id'   => $instansi,
+            'tahun'         => $tahun,
+            'jabatan_id'    => $jabatanId,
+            'tanggal'       => $tanggal,
+            'metode'        => $metode,
+            'total_peserta' => $totalPeserta,
+            'created_by'    => $sess['username'] ?? 'system',
+        ]], 'txn_kompetensi');
 
-        $dataBatch = [];
-        foreach ($instansi as $i => $n) {
-            if (empty($n) || empty($tanggal[$i]) || empty($metode[$i])) {
-                return $this->response->setJSON([
-                    'status' => 'error',
-                    'message' => "Baris ke-" . ($i + 1) . " tidak lengkap"
-                ]);
-            }
-
-            $dataBatch[] = [
-                'uid'           => bin2hex(random_bytes(16)),
-                'instansi_id'   => $n,
-                'tanggal'       => $tanggal[$i],
-                'metode'        => $metode[$i],
-                'total_peserta' => (int) ($total_peserta[$i] ?? 0),
-                'created_by'    => $sess['username'] ?? 'system',
-            ];
-        }
- 
-        if ($dataBatch) {
-            $this->apps->insertBatchData($dataBatch, 'txn_kompetensi');
-            $this->apps->storeData(
-                [
-                    'layanan_id' => 39,
-                    'tanggal'    => date('Y-m-d'),
-                    'created_by' => $sess['username'] ?? 'system'
-                ],
-                'activity_daily_logs'
-            );            
-        }
+        $this->apps->storeData([
+            'layanan_id' => 39,
+            'tanggal'    => date('Y-m-d'),
+            'created_by' => $sess['username'] ?? 'system',
+        ], 'activity_daily_logs');
 
         return $this->response->setJSON([
-            'status' => 'success',
-            'message' => 'Data penilaian kompetensi berhasil disimpan.'
+            'status'  => 'success',
+            'message' => 'Data penilaian kompetensi berhasil disimpan.',
         ]);
     }
 
-    public function removeData(){
-        $key  = trim((string) $this->request->getPost('key'));
+    public function removeData()
+    {
+        $key = trim((string) $this->request->getPost('key'));
         if ($key === '') {
             return $this->response->setStatusCode(400)->setJSON([
                 'status'  => false,
@@ -192,7 +225,8 @@ class Kompetensi extends BaseController
         ]);
     }
 
-    public function importData(){
+    public function importData()
+    {
         $session = session()->get();
         $file    = $this->request->getFile('file');
 
@@ -209,45 +243,125 @@ class Kompetensi extends BaseController
         }
 
         $dataBatch = [];
-        
+
         foreach (array_slice($rows, 1) as $index => $row) {
             if (empty($row[0])) {
-                continue; 
+                continue;
             }
-            
-            // Kolom Excel:
-            // 0: Instansi Kode
-            // 1: Tanggal (YYYY-MM-DD)
-            // 2: Metode
-            // 3: Total Peserta
 
-            $instansiID = $this->apps->getInstansiID($row[0]);
-            
-            $dataBatch[] = [
-                'uid'           => bin2hex(random_bytes(16)),
-                'instansi_id'   => $instansiID,
-                'tanggal'       => ExcelUploader::excelDate($row[1]),
-                'metode'        => $row[2],
-                'total_peserta' => (int)$row[3],
-                'created_by'    => $session['username'] ?? 'system',
-            ];
+            if (count($row) >= 7 && is_numeric($row[4])) {
+                $instansiID = $this->apps->getInstansiID($row[0]);
+                $jabatanId = $this->kompetensimodel->resolveJabatanId(
+                    (string) ($row[1] ?? ''),
+                    (string) ($row[2] ?? ''),
+                    (string) ($row[3] ?? '')
+                );
+                $tahun = (int) $row[4];
+                $sumber = trim((string) ($row[5] ?? ''));
+                $jumlahPns = (int) ($row[6] ?? 0);
+
+                if (!$instansiID || !$jabatanId || $tahun < 2000 || $sumber === '') {
+                    continue;
+                }
+
+                $dataBatch[] = [
+                    'uid'           => bin2hex(random_bytes(16)),
+                    'instansi_id'   => $instansiID,
+                    'tahun'         => $tahun,
+                    'jabatan_id'    => $jabatanId,
+                    'tanggal'       => sprintf('%04d-01-01', $tahun),
+                    'metode'        => $sumber,
+                    'total_peserta' => $jumlahPns,
+                    'created_by'    => $session['username'] ?? 'system',
+                ];
+            } else {
+                $instansiID = $this->apps->getInstansiID($row[0]);
+                $tanggal = ExcelUploader::excelDate($row[1]);
+                $tahun = (int) substr((string) $tanggal, 0, 4);
+
+                $dataBatch[] = [
+                    'uid'           => bin2hex(random_bytes(16)),
+                    'instansi_id'   => $instansiID,
+                    'tahun'         => $tahun > 2000 ? $tahun : (int) date('Y'),
+                    'jabatan_id'    => null,
+                    'tanggal'       => $tanggal,
+                    'metode'        => $row[2],
+                    'total_peserta' => (int) ($row[3] ?? 0),
+                    'created_by'    => $session['username'] ?? 'system',
+                ];
+            }
         }
 
         if (!empty($dataBatch)) {
             $this->apps->insertBatchData($dataBatch, 'txn_kompetensi');
-            $this->apps->storeData(
-                [
-                    'layanan_id' => 39, 
-                    'tanggal'    => date('Y-m-d'),
-                    'created_by' => $session['username'] ?? 'system'
-                ],
-                'activity_daily_logs'
-            );            
+            $this->apps->storeData([
+                'layanan_id' => 39,
+                'tanggal'    => date('Y-m-d'),
+                'created_by' => $session['username'] ?? 'system',
+            ], 'activity_daily_logs');
         }
 
         return $this->response->setJSON([
-            'status'   => 'success',
-            'message'  => 'Upload dan import data berhasil.',
+            'status'  => 'success',
+            'message' => 'Upload dan import data berhasil (' . count($dataBatch) . ' baris).',
         ]);
-    } 
+    }
+
+    public function getTargets()
+    {
+        $tahun = (int) ($this->request->getPost('tahun') ?: date('Y'));
+        $search = trim((string) ($this->request->getPost('search') ?? ''));
+
+        $rows = $this->kompetensimodel->getTargetList($tahun, $search);
+
+        return $this->response->setJSON([
+            'status' => true,
+            'tahun'  => $tahun,
+            'data'   => $rows,
+        ]);
+    }
+
+    public function storeTarget()
+    {
+        $sess = session()->get();
+        $username = $sess['username'] ?? 'system';
+        $tahun = (int) ($this->request->getPost('tahun') ?? 0);
+        $instansiId = (int) ($this->request->getPost('instansi_id') ?? 0);
+        $targetPns = (int) ($this->request->getPost('target_pns') ?? 0);
+        $rawPop = $this->request->getPost('populasi_pns_aktif');
+        $populasiPns = ($rawPop !== null && $rawPop !== '') ? (int) $rawPop : null;
+        $keterangan = trim((string) ($this->request->getPost('keterangan') ?? ''));
+
+        if ($tahun < 2000 || $instansiId <= 0 || $targetPns < 0) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'status'  => 'error',
+                'message' => 'Tahun, instansi, dan target ProASN tidak boleh negatif.',
+            ]);
+        }
+
+        $this->kompetensimodel->saveTarget($tahun, $instansiId, $targetPns, $populasiPns, $keterangan, $username);
+
+        return $this->response->setJSON([
+            'status'  => 'success',
+            'message' => 'Target ProASN berhasil disimpan.',
+        ]);
+    }
+
+    public function removeTarget()
+    {
+        $key = trim((string) $this->request->getPost('key'));
+        if ($key === '') {
+            return $this->response->setStatusCode(400)->setJSON([
+                'status'  => false,
+                'message' => 'Kunci target tidak valid.',
+            ]);
+        }
+
+        $this->kompetensimodel->removeTarget($key);
+
+        return $this->response->setJSON([
+            'status'  => true,
+            'message' => 'Target ProASN berhasil dihapus.',
+        ]);
+    }
 }

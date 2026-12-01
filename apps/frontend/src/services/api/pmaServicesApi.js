@@ -330,26 +330,37 @@ export function importBatchDisiplin(file) {
 // 5. PENILAIAN KOMPETENSI (Layanan 39)
 // =========================================================================
 
-export function fetchPenilaianKompetensiSummary({ bulan = [], period_year = new Date().getFullYear(), category = '' } = {}) {
+export function fetchPenilaianKompetensiOptions() {
+  return apiRequest('/fetch/options-kompetensi', {
+    method: 'POST',
+    fallbackMessage: 'Gagal memuat opsi referensi Penilaian Kompetensi.',
+  })
+}
+
+export function fetchPenilaianKompetensiSummary({ bulan = [], period_year = 'ALL', category = '', jenis_jabatan = '' } = {}) {
   const payload = {
-    period_year: String(period_year || new Date().getFullYear()),
+    period_year: String(period_year || 'ALL'),
   }
   if (category && category !== 'all') {
     payload.category = String(category)
+  }
+  if (jenis_jabatan && jenis_jabatan !== 'all') {
+    payload.jenis_jabatan = String(jenis_jabatan)
   }
   const fd = toFormData(payload)
   appendBulan(fd, bulan)
   return postSummary('/fetch/summary-kompetensi', fd, 'Gagal memuat ringkasan Penilaian Kompetensi.')
 }
 
-export function fetchPenilaianKompetensiData({ bulan = [], period_year = new Date().getFullYear(), category = '', start = 0, length = 10, search = '', signal } = {}) {
+export function fetchPenilaianKompetensiData({ bulan = [], period_year = 'ALL', category = '', jenis_jabatan = '', start = 0, length = 10, search = '', signal } = {}) {
   const fd = toFormData({
-    period_year: String(period_year || new Date().getFullYear()),
+    period_year: String(period_year || 'ALL'),
     start: String(start),
     length: String(length),
     'search[value]': search,
   })
   if (category && category !== 'all') fd.append('category', category)
+  if (jenis_jabatan && jenis_jabatan !== 'all') fd.append('jenis_jabatan', jenis_jabatan)
   appendBulan(fd, bulan)
   return postList('/fetch/data-kompetensi', fd, signal, 'Gagal memuat data Penilaian Kompetensi.')
 }
@@ -375,6 +386,30 @@ export function importBatchPenilaianKompetensi(file) {
     method: 'POST',
     body: toFormData({ file }),
     fallbackMessage: 'Gagal mengimpor data Penilaian Kompetensi.',
+  })
+}
+
+export function fetchPenilaianKompetensiTargets({ tahun = 2026, search = '' } = {}) {
+  return apiRequest('/fetch/target-kompetensi', {
+    method: 'POST',
+    body: toFormData({ tahun: String(tahun), search }),
+    fallbackMessage: 'Gagal memuat data target ProASN.',
+  })
+}
+
+export function storePenilaianKompetensiTarget(payload) {
+  return apiRequest('/store/save-target-kompetensi', {
+    method: 'POST',
+    body: toFormData(payload),
+    fallbackMessage: 'Gagal menyimpan target ProASN.',
+  })
+}
+
+export function deletePenilaianKompetensiTarget(key) {
+  return apiRequest('/kill/target-kompetensi', {
+    method: 'POST',
+    body: toFormData({ key: String(key) }),
+    fallbackMessage: 'Gagal menghapus target ProASN.',
   })
 }
 

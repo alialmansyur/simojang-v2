@@ -359,6 +359,27 @@ export function PmaCrudLayoutShell({
         summary.total_regulasi !== undefined
       ) {
         counts[cat.value] = Number(summary.total_regulasi || 0)
+      } else if (
+        !debouncedSearch &&
+        summary &&
+        cat.value === 'cact' &&
+        summary.tab_total_cact !== undefined
+      ) {
+        counts[cat.value] = Number(summary.tab_total_cact || 0)
+      } else if (
+        !debouncedSearch &&
+        summary &&
+        cat.value === 'integrasi' &&
+        summary.tab_total_integrasi !== undefined
+      ) {
+        counts[cat.value] = Number(summary.tab_total_integrasi || 0)
+      } else if (
+        !debouncedSearch &&
+        summary &&
+        cat.value === 'proasn' &&
+        summary.tab_total_proasn !== undefined
+      ) {
+        counts[cat.value] = Number(summary.tab_total_proasn || 0)
       } else {
         counts[cat.value] = items.filter((item) => matchesCategory(item, cat.value)).length
       }
@@ -506,7 +527,11 @@ export function PmaCrudLayoutShell({
         categories={categories}
         activeCategory={activeCategory}
         onCategoryChange={handleCategoryChange}
-        totalRecords={totalRecords}
+        totalRecords={
+          !debouncedSearch && summary?.tab_total_all !== undefined
+            ? Number(summary.tab_total_all)
+            : totalRecords
+        }
         categoryCounts={categoryCounts}
         placeholder={searchPlaceholder}
         borderless

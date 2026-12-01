@@ -348,11 +348,15 @@ $routes->group('', ['filter' => ['jwtauth', 'rbac', 'serviceaccess']], function 
     $routes->post('/apps-kompetensi/remove-data', 'Apps\Services\Kompetensi::removeData');
     $routes->post('/apps-kompetensi/import-data', 'Apps\Services\Kompetensi::importData');
     // Standardized PMA Routes for Kompetensi
+    $routes->post('/fetch/options-kompetensi', 'Apps\Services\Kompetensi::getOptions');
     $routes->post('/fetch/data-kompetensi', 'Apps\Services\Kompetensi::getData');
     $routes->post('/fetch/summary-kompetensi', 'Apps\Services\Kompetensi::getSummary');
     $routes->post('/store/save-data-kompetensi', 'Apps\Services\Kompetensi::storeData');
     $routes->post('/kill/data-kompetensi', 'Apps\Services\Kompetensi::removeData');
     $routes->post('/store/import-kompetensi', 'Apps\Services\Kompetensi::importData');
+    $routes->post('/fetch/target-kompetensi', 'Apps\Services\Kompetensi::getTargets');
+    $routes->post('/store/save-target-kompetensi', 'Apps\Services\Kompetensi::storeTarget');
+    $routes->post('/kill/target-kompetensi', 'Apps\Services\Kompetensi::removeTarget');
     $routes->get('/fetch/jenis-periode-cat', 'Apps\Services\FasilitasiCAT::getJenisPeriodeList');
     $routes->post('/fetch/jenis-periode-cat', 'Apps\Services\FasilitasiCAT::getJenisPeriodeList');
     $routes->post('/store/import-data-cat', 'Apps\Services\FasilitasiCAT::importData');
