@@ -277,10 +277,12 @@ export default function AnggaranRealisasiPage() {
             <span>REALISASI SP2D</span>
             <TrendingUp className="w-4 h-4 text-emerald-500" />
           </div>
-          <div className="text-base sm:text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400 truncate">
-            {formatRupiah(summary?.total_realisasi_posted || 0)}
+          <div className={`text-base sm:text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400 truncate ${isSummaryLoading ? 'animate-pulse opacity-60' : ''}`}>
+            {formatRupiah(summary?.total_realisasi_posted ?? summary?.total_realisasi ?? 0)}
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">Dana belanja terserap s.d. saat ini</div>
+          <div className="text-[11px] text-slate-400 mt-1">
+            {summary?.total_record ? `${summary.total_record} SP2D posted • ${summary.total_item ?? 0} akun` : 'Dana belanja terserap s.d. saat ini'}
+          </div>
         </div>
 
         {/* Sisa Pagu */}
@@ -289,8 +291,15 @@ export default function AnggaranRealisasiPage() {
             <span>SISA PAGU EFEKTIF</span>
             <Receipt className="w-4 h-4 text-amber-500" />
           </div>
-          <div className="text-base sm:text-lg font-bold font-mono text-amber-600 dark:text-amber-400 truncate">
-            {formatRupiah(summary?.sisa_pagu_efektif || 0)}
+          <div className={`text-base sm:text-lg font-bold font-mono text-amber-600 dark:text-amber-400 truncate ${isSummaryLoading ? 'animate-pulse opacity-60' : ''}`}>
+            {formatRupiah(
+              summary?.sisa_pagu_efektif ??
+                Math.max(
+                  0,
+                  Number(summary?.total_pagu_efektif ?? 0) -
+                    Number(summary?.total_realisasi_posted ?? summary?.total_realisasi ?? 0)
+                )
+            )}
           </div>
           <div className="text-[11px] text-slate-400 mt-1">Saldo pagu yang dapat dicairkan</div>
         </div>

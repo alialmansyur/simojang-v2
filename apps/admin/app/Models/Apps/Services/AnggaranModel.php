@@ -111,7 +111,12 @@ class AnggaranModel extends Model
     public function getSummary(int $tahun = 0, ?string $dateMode = null, ?string $dateStart = null, ?string $dateEnd = null): array
     {
         $strukturBuilder = $this->db->table('txn_anggaran_struktur s')
-            ->select('COUNT(1) AS total_struktur_akun, SUM(COALESCE(s.pagu_revisi, 0)) AS total_pagu_revisi, SUM(COALESCE(s.lock_pagu, 0)) AS total_lock_pagu')
+            ->select('
+                COUNT(1) AS total_struktur_akun,
+                SUM(COALESCE(s.pagu_revisi, 0)) AS total_pagu_revisi,
+                SUM(COALESCE(s.lock_pagu, 0)) AS total_lock_pagu,
+                SUM(GREATEST(COALESCE(s.pagu_revisi, 0) - COALESCE(s.lock_pagu, 0), 0)) AS total_pagu_efektif
+            ', false)
             ->where('s.level', 'akun');
 
         if ($tahun > 0) {
@@ -146,8 +151,9 @@ class AnggaranModel extends Model
 
         $totalPaguRevisi = (float) ($struktur['total_pagu_revisi'] ?? 0);
         $totalLockPagu = (float) ($struktur['total_lock_pagu'] ?? 0);
-        $totalPaguEfektif = max(0, $totalPaguRevisi - $totalLockPagu);
+        $totalPaguEfektif = (float) ($struktur['total_pagu_efektif'] ?? max(0, $totalPaguRevisi - $totalLockPagu));
         $totalRealisasi = (float) ($realisasi['total_realisasi'] ?? 0);
+        $sisaPaguEfektif = max(0, $totalPaguEfektif - $totalRealisasi);
         $realisasiPersen = $totalPaguEfektif > 0
             ? round(($totalRealisasi / $totalPaguEfektif) * 100, 2)
             : 0;
@@ -164,6 +170,8 @@ class AnggaranModel extends Model
             'total_lock_pagu' => $totalLockPagu,
             'total_pagu_efektif' => $totalPaguEfektif,
             'total_realisasi' => $totalRealisasi,
+            'total_realisasi_posted' => $totalRealisasi,
+            'sisa_pagu_efektif' => $sisaPaguEfektif,
             'realisasi_persen' => $realisasiPersen,
             'gap_target_persen' => round($targetPersen - $realisasiPersen, 2),
         ];

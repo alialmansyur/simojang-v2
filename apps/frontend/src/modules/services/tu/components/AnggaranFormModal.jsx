@@ -14,9 +14,54 @@ const STATUS_OPTIONS = [
   { value: 'PENDING', label: 'PENDING (Dalam Proses)' },
 ]
 
+function toPeriodMonth(value) {
+  const str = String(value || '').trim()
+  const match = str.match(/^(\d{4}-\d{2})/)
+  return match ? match[1] : new Date().toISOString().slice(0, 7)
+}
+
+function formatNominalTyping(rawValue) {
+  const str = String(rawValue ?? '')
+  if (str === '') return ''
+
+  // Hapus semua karakter selain digit dan koma desimal
+  const sanitized = str.replace(/[^0-9,]/g, '')
+  if (sanitized === '') return ''
+
+  const commaIdx = sanitized.indexOf(',')
+  const rawInt = commaIdx >= 0 ? sanitized.slice(0, commaIdx) : sanitized
+  const rawDec = commaIdx >= 0 ? sanitized.slice(commaIdx + 1).replace(/,/g, '').slice(0, 2) : null
+
+  const cleanInt = rawInt.replace(/^0+(?=\d)/, '')
+  const formattedInt = cleanInt ? cleanInt.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '0'
+
+  return rawDec !== null ? `${formattedInt},${rawDec}` : formattedInt
+}
+
+function formatDbNominalToInput(rawValue) {
+  if (rawValue === null || rawValue === undefined || rawValue === '') return ''
+  const num = Number(rawValue)
+  if (!Number.isFinite(num)) return ''
+  return new Intl.NumberFormat('id-ID', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(num)
+}
+
+function parseNominalToNumber(formattedValue) {
+  if (typeof formattedValue === 'number') {
+    return Number.isFinite(formattedValue) ? formattedValue : 0
+  }
+  const str = String(formattedValue ?? '').trim()
+  if (!str) return 0
+  const normalized = str.replace(/\./g, '').replace(',', '.')
+  const num = parseFloat(normalized)
+  return Number.isFinite(num) ? num : 0
+}
+
 export function AnggaranFormModal({ isOpen, onClose, onSuccess, initialData }) {
   const [tahunId, setTahunId] = useState('1')
-  const [periodDate, setPeriodDate] = useState(new Date().toISOString().slice(0, 10))
+  const [periodDate, setPeriodDate] = useState(new Date().toISOString().slice(0, 7))
   const [noSpm, setNoSpm] = useState('')
   const [spmDate, setSpmDate] = useState(new Date().toISOString().slice(0, 10))
   const [noSp2d, setNoSp2d] = useState('')
@@ -112,7 +157,7 @@ export function AnggaranFormModal({ isOpen, onClose, onSuccess, initialData }) {
     setErrorMsg('')
     if (initialData?.id) {
       setTahunId(String(initialData.tahun_id || '1'))
-      setPeriodDate(initialData.period_date || new Date().toISOString().slice(0, 10))
+      setPeriodDate(toPeriodMonth(initialData.period_date))
       setNoSpm(initialData.no_spm || '')
       setSpmDate(initialData.spm_date || new Date().toISOString().slice(0, 10))
       setNoSp2d(initialData.no_sp2d || '')
@@ -129,7 +174,7 @@ export function AnggaranFormModal({ isOpen, onClose, onSuccess, initialData }) {
               detail.items.map((it) => ({
                 id: it.id || Math.random(),
                 struktur_id: String(it.struktur_id || ''),
-                nominal: String(it.nominal || ''),
+                nominal: formatDbNominalToInput(it.nominal),
                 keterangan: it.keterangan || '',
               }))
             )
@@ -139,7 +184,7 @@ export function AnggaranFormModal({ isOpen, onClose, onSuccess, initialData }) {
               {
                 id: Date.now(),
                 struktur_id: '',
-                nominal: String(initialData.nominal || ''),
+                nominal: formatDbNominalToInput(initialData.nominal ?? initialData.total_nominal),
                 keterangan: initialData.keterangan || '',
               },
             ])
@@ -151,7 +196,7 @@ export function AnggaranFormModal({ isOpen, onClose, onSuccess, initialData }) {
             {
               id: Date.now(),
               struktur_id: '',
-              nominal: String(initialData.nominal || ''),
+              nominal: formatDbNominalToInput(initialData.nominal ?? initialData.total_nominal),
               keterangan: initialData.keterangan || '',
             },
           ])
@@ -162,7 +207,7 @@ export function AnggaranFormModal({ isOpen, onClose, onSuccess, initialData }) {
     } else {
       // Create New
       setTahunId('1')
-      setPeriodDate(new Date().toISOString().slice(0, 10))
+      setPeriodDate(new Date().toISOString().slice(0, 7))
       setNoSpm('')
       setSpmDate(new Date().toISOString().slice(0, 10))
       setNoSp2d('')
@@ -176,8 +221,7 @@ export function AnggaranFormModal({ isOpen, onClose, onSuccess, initialData }) {
   // Total Nominal Calculation
   const totalNominal = useMemo(() => {
     return items.reduce((acc, curr) => {
-      const num = Number(String(curr.nominal).replace(/[^0-9]/g, '')) || 0
-      return acc + num
+      return acc + parseNominalToNumber(curr.nominal)
     }, 0)
   }, [items])
 
@@ -232,7 +276,7 @@ export function AnggaranFormModal({ isOpen, onClose, onSuccess, initialData }) {
         setErrorMsg(`Item belanja ke-${i + 1}: Silakan pilih Akun Belanja (Struktur DIPA).`)
         return
       }
-      const nom = Number(String(it.nominal).replace(/[^0-9]/g, ''))
+      const nom = parseNominalToNumber(it.nominal)
       if (!nom || nom <= 0) {
         setErrorMsg(`Item belanja ke-${i + 1}: Nominal belanja harus lebih dari 0.`)
         return
@@ -256,7 +300,7 @@ export function AnggaranFormModal({ isOpen, onClose, onSuccess, initialData }) {
         keterangan: keterangan.trim(),
         items: items.map((it) => ({
           struktur_id: it.struktur_id,
-          nominal: Number(String(it.nominal).replace(/[^0-9]/g, '')),
+          nominal: parseNominalToNumber(it.nominal),
           keterangan: it.keterangan || '',
         })),
       })
@@ -349,10 +393,10 @@ export function AnggaranFormModal({ isOpen, onClose, onSuccess, initialData }) {
 
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                  Tanggal Transaksi <span className="text-rose-500">*</span>
+                  Periode Bulan & Tahun <span className="text-rose-500">*</span>
                 </label>
                 <input
-                  type="date"
+                  type="month"
                   value={periodDate}
                   onChange={(e) => setPeriodDate(e.target.value)}
                   required
@@ -510,15 +554,22 @@ export function AnggaranFormModal({ isOpen, onClose, onSuccess, initialData }) {
                       <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
                         Nominal Belanja (Rp) <span className="text-rose-500">*</span>
                       </label>
-                      <input
-                        type="number"
-                        min="0"
-                        value={item.nominal}
-                        onChange={(e) => handleItemChange(item.id, 'nominal', e.target.value)}
-                        placeholder="Contoh: 15000000"
-                        required
-                        className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs bg-white dark:bg-slate-900 font-semibold font-mono focus:outline-none focus:ring-2 focus:ring-[#175CD3]"
-                      />
+                      <div className="relative">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400 pointer-events-none select-none">
+                          Rp
+                        </span>
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          value={item.nominal}
+                          onChange={(e) =>
+                            handleItemChange(item.id, 'nominal', formatNominalTyping(e.target.value))
+                          }
+                          placeholder="15.000.000"
+                          required
+                          className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs bg-white dark:bg-slate-900 font-semibold font-mono text-right focus:outline-none focus:ring-2 focus:ring-[#175CD3]"
+                        />
+                      </div>
                     </div>
                   </div>
 
