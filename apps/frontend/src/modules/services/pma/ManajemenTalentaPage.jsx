@@ -63,10 +63,10 @@ export default function ManajemenTalentaPage() {
   const renderKpis = (summary) => [
     {
       id: 'total_data',
-      label: 'TOTAL CATATAN MT',
+      label: 'TOTAL CAPAIAN MT',
       value: summary?.total_data ?? 0,
       unit: 'Data',
-      context: 'Riwayat implementasi talenta',
+      context: 'Rekomendasi Penerapan MT',
       badge: '100% Tercatat',
       badgeColor: 'blue',
       icon: Award,

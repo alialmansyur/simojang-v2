@@ -154,8 +154,7 @@ class MTController extends BaseController
                 SUM(CASE WHEN a.rw_mt_id = 1 THEN 1 ELSE 0 END) AS tahap_mandiri,
                 ROUND(AVG(
                     CASE
-                        WHEN a.rw_mt_id = 1 THEN 100
-                        WHEN a.rw_mt_id = 2 THEN 75
+                        WHEN a.rw_mt_id IN (1, 2) THEN 100
                         WHEN a.rw_mt_id = 3 THEN 50
                         WHEN a.rw_mt_id = 4 THEN 25
                         ELSE 0
