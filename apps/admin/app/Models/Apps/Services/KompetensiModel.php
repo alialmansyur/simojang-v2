@@ -137,7 +137,7 @@ class KompetensiModel extends Model
 
         // Tab counts (filtered by year/bulan/jenis_jabatan, NOT by category/sumber so all tab badges stay accurate)
         $tabBuilder = $this->db->table('txn_kompetensi a')
-            ->join('ref_kompetensi_jabatan j', 'j.id = a.jabatan_id', 'left')
+            ->join('data_support_kompetensi_jabatan j', 'j.id = a.jabatan_id', 'left')
             ->select("
                 COUNT(a.id) AS tab_total_all,
                 SUM(CASE WHEN LOWER(REPLACE(a.metode, ' ', '')) LIKE 'cact%' THEN 1 ELSE 0 END) AS tab_total_cact,
