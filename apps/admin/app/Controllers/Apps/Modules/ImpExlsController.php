@@ -88,6 +88,9 @@ class ImpExlsController extends BaseController
             ]);
         }
 
+        $hasStatusCetakCol = stripos((string) ($rows[0][11] ?? ''), 'CETAK') !== false
+            || stripos((string) ($rows[0][12] ?? ''), 'KETERANGAN') !== false;
+
         $mappingFunction = [];
         if ($layananId == 21) {
             $mappingFunction = $this->getMapperForStatistik($docCategory, $logID, $syncdate);
@@ -99,7 +102,7 @@ class ImpExlsController extends BaseController
             $mappingFunction = $this->getMapperForPembinaanKompetensiKarier($sess['username'], $logID);
             $table = 'txn_pembinaan_kompetensi_karier';
         }else{
-            $mappingFunction = $this->getMapperForJenis($layananId, $sess['username'],$logID);
+            $mappingFunction = $this->getMapperForJenis($layananId, $sess['username'],$logID, $hasStatusCetakCol);
             $table = 'txn_activity_upload_detail';
         }
         
@@ -145,7 +148,7 @@ class ImpExlsController extends BaseController
         return $clean !== '' ? (int) $clean : null;
     }
 
-    private function getMapperForJenis($jenis, $sessname, $logID){
+    private function getMapperForJenis($jenis, $sessname, $logID, bool $hasStatusCetakCol = true){
         if ($jenis === '2') {
             return function ($row) use ($sessname, $logID) {
                 $instansiID = $this->apps->getInstansiID($row[1] ?? '');
@@ -179,8 +182,10 @@ class ImpExlsController extends BaseController
         }
 
         if (in_array($jenis, ['3','4','5','6','7','8','9','10','11','12'])) {
-            return function ($row) use ($sessname, $logID) {
+            return function ($row) use ($sessname, $logID, $hasStatusCetakCol) {
                 $instansiID = $this->apps->getInstansiID($row[1] ?? '');
+                $sudahCetak = $hasStatusCetakCol ? $this->cleanInt($row[11] ?? null) : null;
+                $keterangan = $hasStatusCetakCol ? ($row[12] ?? null) : ($row[11] ?? null);
                 return [
                     'upload_id'    => $logID,
                     'instansi_id'  => $instansiID,
@@ -193,7 +198,8 @@ class ImpExlsController extends BaseController
                     'sisa'         => $this->cleanInt($row[8] ?? null),
                     'sla_bawah'    => $this->cleanInt($row[9] ?? null),
                     'sla_atas'     => $this->cleanInt($row[10] ?? null),
-                    'keterangan'   => $row[11] ?? null,
+                    'sudah_cetak'  => $sudahCetak,
+                    'keterangan'   => $keterangan,
                     'created_by'   => $sessname,
                 ];
             };

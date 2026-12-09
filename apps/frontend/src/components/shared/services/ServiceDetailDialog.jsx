@@ -242,6 +242,7 @@ export function ServiceDetailDialog({
         'Sisa',
         'SLA Bawah',
         'SLA Atas',
+        'Status Cetak SK',
         'Keterangan',
         'Upload By',
         'Tanggal Upload',
@@ -258,6 +259,7 @@ export function ServiceDetailDialog({
         getRowSisa(r),
         r.sla_bawah ?? '',
         r.sla_atas ?? '',
+        r.sudah_cetak ?? 0,
         `"${String(r.keterangan || '').replace(/"/g, '""')}"`,
         `"${r.created_by || ''}"`,
         `"${r.created_at || ''}"`,
@@ -608,6 +610,7 @@ export function ServiceDetailDialog({
                     <th className="px-3 py-3 text-center">Sisa</th>
                     <th className="px-3 py-3 text-center">SLA Bawah</th>
                     <th className="px-3 py-3 text-center">SLA Atas</th>
+                    <th className="px-3 py-3 text-center text-indigo-600">Status Cetak SK</th>
                     <th className="px-4 py-3">Keterangan</th>
                   </tr>
                 </thead>
@@ -649,6 +652,9 @@ export function ServiceDetailDialog({
                       </td>
                       <td className="px-3 py-3 text-center text-slate-500">
                         {row.sla_atas ?? '-'}
+                      </td>
+                      <td className="px-3 py-3 text-center font-semibold text-indigo-600 dark:text-indigo-400">
+                        {row.sudah_cetak ?? '-'}
                       </td>
                       <td className="px-4 py-3 text-slate-500 dark:text-slate-400 max-w-[220px] truncate" title={row.keterangan || ''}>
                         {row.keterangan || '-'}

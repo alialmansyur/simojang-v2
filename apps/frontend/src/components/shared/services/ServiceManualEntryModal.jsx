@@ -47,6 +47,7 @@ export function ServiceManualEntryModal({
     targetBulan: new Date().getMonth() + 1,
     slaBawah: 0,
     slaAtas: 0,
+    sudahCetak: 0,
     formasi: '',
     remarks: '',
     detailId: 0,
@@ -84,6 +85,7 @@ export function ServiceManualEntryModal({
       targetBulan: row?.target_bulan ?? new Date().getMonth() + 1,
       slaBawah: Number(row?.sla_bawah ?? 0),
       slaAtas: Number(row?.sla_atas ?? 0),
+      sudahCetak: Number(row?.sudah_cetak ?? 0),
       formasi: String(row?.formasi || ''),
     }))
   }
@@ -114,6 +116,7 @@ export function ServiceManualEntryModal({
         targetBulan: now.getMonth() + 1,
         slaBawah: 0,
         slaAtas: 0,
+        sudahCetak: 0,
         formasi: '',
         remarks: initRemarks,
         detailId: 0,
@@ -157,6 +160,7 @@ export function ServiceManualEntryModal({
         targetBulan: now.getMonth() + 1,
         slaBawah: 0,
         slaAtas: 0,
+        sudahCetak: 0,
         formasi: '',
         remarks: '',
         detailId: 0,
@@ -246,6 +250,7 @@ export function ServiceManualEntryModal({
         target_bulan: mo ? Number(mo) : formData.targetBulan,
         sla_bawah: formData.slaBawah,
         sla_atas: formData.slaAtas,
+        sudah_cetak: formData.sudahCetak,
         formasi: formData.formasi || '',
         keterangan: formData.remarks || '',
       }
@@ -468,11 +473,25 @@ export function ServiceManualEntryModal({
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-xs pt-1 px-1 text-slate-500 dark:text-slate-400">
-              <span>Sisa Usul Belum Diproses:</span>
-              <span className="font-bold text-slate-800 dark:text-slate-100">
-                {formData.sisa} Berkas
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-3 text-xs pt-2 border-t border-slate-200/60 dark:border-slate-700/60 px-1 text-slate-500 dark:text-slate-400">
+              <div>
+                <span>Sisa Usul Belum Diproses: </span>
+                <span className="font-bold text-slate-800 dark:text-slate-100">
+                  {formData.sisa} Berkas
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <label className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-400">
+                  Status Cetak SK:
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  value={formData.sudahCetak}
+                  onChange={(e) => handleNumberChange('sudahCetak', e.target.value)}
+                  className="w-24 px-2.5 py-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-900 text-xs text-indigo-600 dark:text-indigo-400 font-bold text-center focus:ring-2 focus:ring-indigo-500/20"
+                />
+              </div>
             </div>
           </div>
 
