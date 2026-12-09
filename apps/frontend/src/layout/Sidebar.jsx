@@ -15,6 +15,7 @@ const DynamicIcon = ({ name, className }) => {
     if (iconName.includes('grid') || iconName.includes('home')) iconName = 'LayoutDashboard'
     else if (iconName.includes('calendar')) iconName = 'Calendar'
     else if (iconName.includes('camera') || iconName.includes('image')) iconName = 'Image'
+    else if (iconName.includes('compass')) iconName = 'Compass'
     else if (iconName.includes('chat') || iconName.includes('person') || iconName.includes('user')) iconName = 'Users'
     else if (iconName.includes('gear') || iconName.includes('setting')) iconName = 'Settings'
     else if (iconName.includes('slider')) iconName = 'Sliders'
@@ -280,6 +281,7 @@ function organizeAndSortMenuTree(rawItems = []) {
 
   let dashboardItem = null
   let galeriItem = null
+  let bknTurunGunungItem = null
   let kalenderItem = null
   let myTasksItem = null
 
@@ -351,6 +353,24 @@ function organizeAndSortMenuTree(rawItems = []) {
         title: 'Galeri Kegiatan',
         path: '/activity-gallery',
         icon: item.icon || 'Image',
+      }
+      continue
+    }
+
+    // 3b. BKN Turun Gunung (Tepat di bawah Galeri Kegiatan)
+    const isBknTurunGunung =
+      pathLower === '/bkn-turun-gunung' ||
+      pathLower === 'bkn-turun-gunung' ||
+      idLower === 'bkn-turun-gunung' ||
+      idLower === 'menu-107' ||
+      titleLower === 'bkn turun gunung'
+
+    if (isBknTurunGunung) {
+      bknTurunGunungItem = {
+        id: 'bkn-turun-gunung',
+        title: 'BKN Turun Gunung',
+        path: '/bkn-turun-gunung',
+        icon: item.icon || 'Compass',
       }
       continue
     }
@@ -509,6 +529,13 @@ function organizeAndSortMenuTree(rawItems = []) {
     title: 'Galeri Kegiatan',
     path: '/activity-gallery',
     icon: 'Image',
+  })
+
+  tree.push(bknTurunGunungItem || {
+    id: 'bkn-turun-gunung',
+    title: 'BKN Turun Gunung',
+    path: '/bkn-turun-gunung',
+    icon: 'Compass',
   })
 
   tree.push(kalenderItem || {

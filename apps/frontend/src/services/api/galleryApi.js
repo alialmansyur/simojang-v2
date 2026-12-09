@@ -114,11 +114,13 @@ export async function fetchGalleryPage({
   months = [],
   page = 1,
   perPage = 12,
+  category = 'activity_gallery',
 } = {}) {
   const formData = new FormData()
   formData.append('search', search)
   formData.append('timkerja', timkerja)
   formData.append('bulan', bulan)
+  formData.append('category', category)
   if (Array.isArray(months) && months.length > 0) {
     formData.append('months', months.join(','))
   }
@@ -206,6 +208,7 @@ export async function fetchGalleryLayanan(timkerjaId) {
  */
 export async function saveGalleryItem({
   id = '',
+  category = 'activity_gallery',
   timkerja,
   layanan = '',
   tanggal,
@@ -217,6 +220,7 @@ export async function saveGalleryItem({
   if (id) {
     formData.append('id', String(id))
   }
+  formData.append('category', category)
   formData.append('timkerja', String(timkerja))
   formData.append('layanan', layanan ? String(layanan) : '')
   formData.append('tanggal', tanggal)

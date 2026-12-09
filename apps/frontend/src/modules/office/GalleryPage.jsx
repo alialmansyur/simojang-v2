@@ -16,7 +16,13 @@ import GalleryDetailLightboxModal from './components/gallery/GalleryDetailLightb
 import GalleryFormModal from './components/gallery/GalleryFormModal'
 import GalleryDeleteDialog from './components/gallery/GalleryDeleteDialog'
 
-export default function GalleryPage() {
+export default function GalleryPage({
+  category = 'activity_gallery',
+  title = 'Galeri Kegiatan Kantor',
+  subtitle = 'Dokumentasi visual kegiatan kedinasan, koordinasi, dan layanan Kanreg III BKN Bandung.',
+  emptyTitle = 'Belum Ada Galeri Kegiatan',
+  showLayanan = true,
+} = {}) {
   const [items, setItems] = useState([])
   const [teams, setTeams] = useState([])
   const [summaryCounts, setSummaryCounts] = useState(null)
@@ -73,6 +79,7 @@ export default function GalleryPage() {
           months: selectedMonths,
           page,
           perPage: pageSize,
+          category,
         })
         setItems(res.items)
         setTotalItems(res.pagination.total)
@@ -84,7 +91,7 @@ export default function GalleryPage() {
         setIsRefreshing(false)
       }
     },
-    [searchQuery, selectedTeam, selectedMonths, page, pageSize],
+    [searchQuery, selectedTeam, selectedMonths, page, pageSize, category],
   )
 
   useEffect(() => {
@@ -96,6 +103,7 @@ export default function GalleryPage() {
       months: selectedMonths,
       page,
       perPage: pageSize,
+      category,
     })
       .then((res) => {
         if (cancelled) return
@@ -117,7 +125,7 @@ export default function GalleryPage() {
     return () => {
       cancelled = true
     }
-  }, [searchQuery, selectedTeam, selectedMonths, page, pageSize])
+  }, [searchQuery, selectedTeam, selectedMonths, page, pageSize, category])
 
   const availableTeams = useMemo(() => {
     if (teams.length > 0) return teams
@@ -200,7 +208,7 @@ export default function GalleryPage() {
   const handleFormSubmit = async (payload) => {
     setIsSubmitting(true)
     try {
-      const res = await saveGalleryItem(payload)
+      const res = await saveGalleryItem({ ...payload, category })
       toast.success(res?.message || 'Dokumentasi kegiatan berhasil disimpan.')
       setIsFormOpen(false)
       setEditingItem(null)
@@ -241,6 +249,8 @@ export default function GalleryPage() {
     >
       {/* Header */}
       <GalleryHeader
+        title={title}
+        subtitle={subtitle}
         isRefreshing={isRefreshing}
         onReload={() => loadGallery()}
         onCreateClick={handleOpenCreate}
@@ -294,7 +304,7 @@ export default function GalleryPage() {
                 <h2 className="text-base sm:text-lg font-bold text-[#0B3264] dark:text-white">
                   {hasActiveFilters
                     ? 'Tidak Ada Dokumentasi yang Cocok'
-                    : 'Belum Ada Galeri Kegiatan'}
+                    : emptyTitle}
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
                   {hasActiveFilters
@@ -365,10 +375,11 @@ export default function GalleryPage() {
       {/* Create / Edit Modal */}
       {isFormOpen && (
         <GalleryFormModal
-          key={editingItem?.id ? `edit-${editingItem.id}` : 'create-gallery'}
+          key={editingItem?.id ? `edit-${editingItem.id}` : `create-${category}`}
           isOpen={isFormOpen}
           editingItem={editingItem}
           teams={availableTeams}
+          showLayanan={showLayanan}
           isSubmitting={isSubmitting}
           onClose={() => {
             if (!isSubmitting) {

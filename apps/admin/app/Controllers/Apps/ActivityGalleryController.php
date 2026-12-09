@@ -59,6 +59,12 @@ class ActivityGalleryController extends BaseController
         return $this->response->setJSON(['status' => 'success', 'data' => $layanan]);
     }
 
+    private function resolveGalleryCategory(?string $raw): string
+    {
+        $normalized = trim((string) $raw);
+        return $normalized === 'bkn_turun_gunung' ? 'bkn_turun_gunung' : 'activity_gallery';
+    }
+
     private function formatGalleryRows(array $rows): array
     {
         $monthLabels = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -89,6 +95,7 @@ class ActivityGalleryController extends BaseController
             $formatted[] = [
                 'id'             => $row['id'],
                 'uid'            => $row['uid'],
+                'category'       => $row['category'] ?? 'activity_gallery',
                 'team_id'        => $row['timkerja_id'],
                 'team_name'      => $row['team_name'] ?? 'Tidak Diketahui',
                 'layanan_id'     => $row['layanan_id'],
@@ -118,13 +125,14 @@ class ActivityGalleryController extends BaseController
         $bulan = $this->request->getPost('bulan');
         $months = $this->request->getPost('months');
         $perPageRaw = $this->request->getPost('per_page');
+        $category = $this->resolveGalleryCategory($this->request->getPost('category'));
 
         if ($perPageRaw !== null && $perPageRaw !== '') {
             $perPage = min(100, max(1, (int) $perPageRaw));
             $page = max(1, (int) ($this->request->getPost('page') ?? 1));
 
-            $paged = $this->galleryModel->getPaginatedData($search, $timkerja, $bulan, $months, $page, $perPage);
-            $summary = $this->galleryModel->getCategorySummary($search, $bulan, $months);
+            $paged = $this->galleryModel->getPaginatedData($search, $timkerja, $bulan, $months, $page, $perPage, $category);
+            $summary = $this->galleryModel->getCategorySummary($search, $bulan, $months, $category);
 
             return $this->response->setJSON([
                 'status'     => 'success',
@@ -139,7 +147,7 @@ class ActivityGalleryController extends BaseController
             ]);
         }
 
-        $data = $this->galleryModel->getAllData($search, $timkerja, $bulan, $months);
+        $data = $this->galleryModel->getAllData($search, $timkerja, $bulan, $months, $category);
 
         return $this->response->setJSON([
             'status' => 'success',
@@ -180,8 +188,10 @@ class ActivityGalleryController extends BaseController
             return $this->response->setJSON(['status' => 'error', 'message' => $firstError]);
         }
 
-        $layananId = $this->request->getPost('layanan');
+        $category = $this->resolveGalleryCategory($this->request->getPost('category'));
+        $layananId = $category === 'bkn_turun_gunung' ? null : $this->request->getPost('layanan');
         $dbData = [
+            'category'         => $category,
             'timkerja_id'      => $this->request->getPost('timkerja'),
             'layanan_id'       => !empty($layananId) ? $layananId : null,
             'tanggal_kegiatan' => $this->request->getPost('tanggal'),

@@ -282,6 +282,7 @@ INSERT INTO `auth_permissions` (`id`, `name`, `url`, `icon`, `parent_id`, `is_sh
 (95, 'Kalender Kantor', 'calendar-event', 'bi bi-calendar', NULL, 1, 2, 0),
 (57, 'Tim Kerja', 'timkerja', 'bi bi-chat-quote-fill', NULL, 1, 3, 0),
 (98, 'Galeri Kegiatan', 'activity-gallery', 'bi bi-camera-fill', NULL, 1, 5, 0),
+(107, 'BKN Turun Gunung', 'bkn-turun-gunung', 'bi bi-compass', NULL, 1, 6, 0),
 (100, 'Layanan Eksternal', '#', 'bi bi-box-arrow-up-right', NULL, 1, 10, 1),
 (500, 'Pengaturan & Referensi', '#', 'bi bi-gear-fill', NULL, 1, 999, 0)
 ON DUPLICATE KEY UPDATE 
@@ -737,6 +738,39 @@ INSERT INTO `txn_pembinaan_disiplin_budaya_citra_pegawai` (`txn_id`, `pegawai_id
 (45, 110, '199606132024211009', 'SATIA GUMELAR, S.I.P.', NOW()),
 (46, 104, '198407022018011001', 'DEN YANK ZARTHYN, S.H.', NOW()),
 (47, 104, '198407022018011001', 'DEN YANK ZARTHYN, S.H.', NOW());
+
+-- ----------------------------------------------------------------------------------------
+-- 8. BKN TURUN GUNUNG: KOLOM CATEGORY PADA GALERI KEGIATAN & MENU RBAC SEMUA ROLE
+-- ----------------------------------------------------------------------------------------
+SET @col_galeri_cat = (
+    SELECT COUNT(*)
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'txn_kegiatan_galeri'
+      AND COLUMN_NAME = 'category'
+);
+SET @sql_galeri_cat = IF(
+    @col_galeri_cat = 0,
+    'ALTER TABLE `txn_kegiatan_galeri` ADD COLUMN `category` VARCHAR(50) NOT NULL DEFAULT ''activity_gallery'' AFTER `uid`, ADD INDEX `idx_galeri_category` (`category`)',
+    'SELECT ''Column category already exists on txn_kegiatan_galeri'' AS info'
+);
+PREPARE stmt_galeri_cat FROM @sql_galeri_cat;
+EXECUTE stmt_galeri_cat;
+DEALLOCATE PREPARE stmt_galeri_cat;
+
+INSERT INTO `auth_permissions` (`id`, `name`, `url`, `icon`, `parent_id`, `is_show`, `is_order`, `is_external`) VALUES
+(107, 'BKN Turun Gunung', 'bkn-turun-gunung', 'bi bi-compass', NULL, 1, 6, 0)
+ON DUPLICATE KEY UPDATE
+    `name` = VALUES(`name`), `url` = VALUES(`url`), `icon` = VALUES(`icon`),
+    `parent_id` = VALUES(`parent_id`), `is_show` = VALUES(`is_show`),
+    `is_order` = VALUES(`is_order`), `is_external` = VALUES(`is_external`);
+
+INSERT INTO `auth_role_permissions` (`role_id`, `permission_id`, `is_create`, `is_read`, `is_update`, `is_delete`, `created_at`, `updated_at`)
+SELECT r.id, 107, 1, 1, 1, 1, NOW(), NOW()
+FROM `auth_roles` r
+WHERE r.is_active = 1
+ON DUPLICATE KEY UPDATE
+    `is_create` = 1, `is_read` = 1, `is_update` = 1, `is_delete` = 1, `updated_at` = NOW();
 
 SET FOREIGN_KEY_CHECKS = 1;
 

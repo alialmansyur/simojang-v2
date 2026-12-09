@@ -1,6 +1,8 @@
 import { Plus, RefreshCw } from 'lucide-react'
 
 export default function GalleryHeader({
+  title = 'Galeri Kegiatan Kantor',
+  subtitle = 'Dokumentasi visual kegiatan kedinasan, koordinasi, dan layanan Kanreg III BKN Bandung.',
   isRefreshing = false,
   onReload,
   onCreateClick,
@@ -11,10 +13,10 @@ export default function GalleryHeader({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1 min-w-0">
           <h1 className="text-2xl sm:text-[26px] font-extrabold text-[#0B3264] dark:text-white tracking-tight leading-tight">
-            Galeri Kegiatan Kantor
+            {title}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed max-w-2xl">
-            Dokumentasi visual kegiatan kedinasan, koordinasi, dan layanan Kanreg III BKN Bandung.
+            {subtitle}
           </p>
         </div>
 

@@ -59,6 +59,7 @@ const PUBLIC_AUTHENTICATED_PATHS = new Set([
   '/dashboard',
   '/home',
   '/activity-gallery',
+  '/bkn-turun-gunung',
   '/gallery',
   '/calendar-event',
   '/calendar',

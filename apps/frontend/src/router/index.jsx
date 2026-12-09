@@ -22,6 +22,7 @@ const SimojangDashboard = lazy(() => import('../modules/dashboard/SimojangDashbo
 const MyTasksPage = lazy(() => import('../modules/services/MyTasksPage'))
 const CalendarPage = lazy(() => import('../modules/office/CalendarPage'))
 const GalleryPage = lazy(() => import('../modules/office/GalleryPage'))
+const BknTurunGunungPage = lazy(() => import('../modules/office/BknTurunGunungPage'))
 const TimKerjaHubPage = lazy(() => import('../modules/services/TimKerjaHubPage'))
 const GenericServicePage = lazy(() => import('../modules/services/GenericServicePage'))
 const PengaturanHubPage = lazy(() => import('../modules/settings/PengaturanHubPage'))
@@ -322,6 +323,21 @@ export function AppRouter() {
                   canvasClassName={SOFT_CANVAS_CLASS}
                 >
                   <GalleryPage />
+                </AdminLayout>
+              </ProtectedRoute>
+            }
+          />
+
+          {/* BKN Turun Gunung (Protected) */}
+          <Route
+            path="/bkn-turun-gunung"
+            element={
+              <ProtectedRoute authenticated={isAuth}>
+                <AdminLayout
+                  title="BKN Turun Gunung"
+                  canvasClassName={SOFT_CANVAS_CLASS}
+                >
+                  <BknTurunGunungPage />
                 </AdminLayout>
               </ProtectedRoute>
             }

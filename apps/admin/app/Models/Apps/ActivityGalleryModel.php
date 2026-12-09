@@ -9,7 +9,7 @@ class ActivityGalleryModel extends Model
     protected $table = 'txn_kegiatan_galeri';
     protected $primaryKey = 'id';
     protected $allowedFields = [
-        'uid', 'timkerja_id', 'layanan_id', 'judul', 'deskripsi', 'tanggal_kegiatan', 
+        'uid', 'category', 'timkerja_id', 'layanan_id', 'judul', 'deskripsi', 'tanggal_kegiatan', 
         'file_name', 'file_original_name', 'file_size', 'file_ext', 'file_path',
         'created_at', 'updated_at'
     ];
@@ -21,7 +21,7 @@ class ActivityGalleryModel extends Model
     /**
      * Build shared filtered query for gallery records.
      */
-    private function buildFilteredQuery($search = null, $timkerja_id = null, $bulan = null, $months = null, bool $withJoins = true)
+    private function buildFilteredQuery($search = null, $timkerja_id = null, $bulan = null, $months = null, bool $withJoins = true, string $category = 'activity_gallery')
     {
         $builder = $this->db->table($this->table . ' a');
 
@@ -30,6 +30,8 @@ class ActivityGalleryModel extends Model
                     ->join('data_timkerja b', 'a.timkerja_id = b.id', 'left')
                     ->join('data_timkerja_layanan c', 'a.layanan_id = c.id', 'left');
         }
+
+        $builder->where('a.category', $category);
 
         if (!empty($search)) {
             $builder->groupStart()
@@ -66,25 +68,25 @@ class ActivityGalleryModel extends Model
         return $builder;
     }
 
-    public function getAllData($search = null, $timkerja_id = null, $bulan = null, $months = null)
+    public function getAllData($search = null, $timkerja_id = null, $bulan = null, $months = null, string $category = 'activity_gallery')
     {
-        return $this->buildFilteredQuery($search, $timkerja_id, $bulan, $months, true)
+        return $this->buildFilteredQuery($search, $timkerja_id, $bulan, $months, true, $category)
                     ->orderBy('a.tanggal_kegiatan', 'DESC')
                     ->orderBy('a.id', 'DESC')
                     ->get()
                     ->getResultArray();
     }
 
-    public function getPaginatedData($search = null, $timkerja_id = null, $bulan = null, $months = null, int $page = 1, int $perPage = 12): array
+    public function getPaginatedData($search = null, $timkerja_id = null, $bulan = null, $months = null, int $page = 1, int $perPage = 12, string $category = 'activity_gallery'): array
     {
-        $total = (int) $this->buildFilteredQuery($search, $timkerja_id, $bulan, $months, false)
+        $total = (int) $this->buildFilteredQuery($search, $timkerja_id, $bulan, $months, false, $category)
                             ->countAllResults();
 
         $totalPages = max(1, (int) ceil($total / $perPage));
         $safePage = min(max(1, $page), $totalPages);
         $offset = ($safePage - 1) * $perPage;
 
-        $rows = $this->buildFilteredQuery($search, $timkerja_id, $bulan, $months, true)
+        $rows = $this->buildFilteredQuery($search, $timkerja_id, $bulan, $months, true, $category)
                      ->orderBy('a.tanggal_kegiatan', 'DESC')
                      ->orderBy('a.id', 'DESC')
                      ->limit($perPage, $offset)
@@ -100,9 +102,9 @@ class ActivityGalleryModel extends Model
         ];
     }
 
-    public function getCategorySummary($search = null, $bulan = null, $months = null): array
+    public function getCategorySummary($search = null, $bulan = null, $months = null, string $category = 'activity_gallery'): array
     {
-        $rows = $this->buildFilteredQuery($search, null, $bulan, $months, false)
+        $rows = $this->buildFilteredQuery($search, null, $bulan, $months, false, $category)
                      ->select('a.timkerja_id, COUNT(a.id) as total')
                      ->groupBy('a.timkerja_id')
                      ->get()

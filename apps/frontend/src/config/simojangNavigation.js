@@ -129,6 +129,12 @@ export const MAIN_MENU_ITEMS = [
     icon: 'Image',
   },
   {
+    id: 'bkn-turun-gunung',
+    title: 'BKN Turun Gunung',
+    path: '/bkn-turun-gunung',
+    icon: 'Compass',
+  },
+  {
     id: 'calendar-event',
     title: 'Kalender Kegiatan',
     path: '/calendar-event',
@@ -149,6 +155,12 @@ export const OFFICE_MENU_ITEMS = [
     title: 'Galeri Kegiatan',
     path: '/activity-gallery',
     icon: 'Image',
+  },
+  {
+    id: 'bkn-turun-gunung',
+    title: 'BKN Turun Gunung',
+    path: '/bkn-turun-gunung',
+    icon: 'Compass',
   },
   {
     id: 'calendar-event',

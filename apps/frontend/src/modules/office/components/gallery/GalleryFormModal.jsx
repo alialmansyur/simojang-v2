@@ -21,6 +21,7 @@ export default function GalleryFormModal({
   isOpen = false,
   editingItem = null,
   teams = [],
+  showLayanan = true,
   isSubmitting = false,
   onClose,
   onSubmit,
@@ -56,7 +57,7 @@ export default function GalleryFormModal({
 
   // Fetch dependent Layanan options when Tim Kerja is selected
   useEffect(() => {
-    if (!isOpen || !watchedTimKerja) return
+    if (!isOpen || !showLayanan || !watchedTimKerja) return
 
     let cancelled = false
 
@@ -83,7 +84,7 @@ export default function GalleryFormModal({
     return () => {
       cancelled = true
     }
-  }, [isOpen, watchedTimKerja, editingItem, setValue])
+  }, [isOpen, showLayanan, watchedTimKerja, editingItem, setValue])
 
   // Revoke object URL on unmount / change
   useEffect(() => {
@@ -160,7 +161,7 @@ export default function GalleryFormModal({
       await onSubmit({
         id: editingItem?.id || '',
         timkerja: values.timkerja,
-        layanan: values.layanan || '',
+        layanan: showLayanan ? (values.layanan || '') : '',
         tanggal: values.tanggal,
         judul: values.judul,
         deskripsi: values.deskripsi,
@@ -211,7 +212,7 @@ export default function GalleryFormModal({
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className={`grid grid-cols-1 ${showLayanan ? 'sm:grid-cols-2' : ''} gap-4`}>
             {/* Tim Kerja */}
             <div className="space-y-1.5">
               <label
@@ -238,6 +239,7 @@ export default function GalleryFormModal({
             </div>
 
             {/* Layanan */}
+            {showLayanan && (
             <div className="space-y-1.5">
               <label
                 htmlFor="gallery-layanan"
@@ -269,6 +271,7 @@ export default function GalleryFormModal({
                 )}
               </select>
             </div>
+            )}
           </div>
 
           {/* Tanggal */}
