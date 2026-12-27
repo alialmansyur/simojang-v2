@@ -9,6 +9,28 @@ import { installAuthFetchInterceptor } from './services/api'
 
 installAuthFetchInterceptor()
 
+// Auto-hide .clean-scrollbar: tampil hanya saat aktif scroll, lalu sembunyi otomatis
+if (typeof window !== 'undefined') {
+  const scrollTimers = new WeakMap()
+  window.addEventListener(
+    'scroll',
+    (e) => {
+      const target = e.target
+      if (!(target instanceof Element) || !target.classList.contains('clean-scrollbar')) return
+      target.classList.add('is-scrolling')
+      const prev = scrollTimers.get(target)
+      if (prev) clearTimeout(prev)
+      scrollTimers.set(
+        target,
+        setTimeout(() => {
+          target.classList.remove('is-scrolling')
+        }, 700)
+      )
+    },
+    { capture: true, passive: true }
+  )
+}
+
 // Basename dinamis: jika dibuka via subpath /simojang (kanreg3.id/simojang/), gunakan /simojang
 // Jika dibuka di root lokal http://localhost:8401/, gunakan root /
 const currentPath = typeof window !== 'undefined' ? window.location.pathname : '/'

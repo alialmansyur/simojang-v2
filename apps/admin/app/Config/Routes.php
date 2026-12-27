@@ -62,6 +62,32 @@ $routes->get('/media/(:any)', 'Apps\MediaController::servePublic/$1');
 // Public Service Maintenance Status (No auth barrier)
 $routes->get('/api/public/maintenance-status', 'Apps\SettingManagerController::getMaintenanceServicesApi');
 
+// Public-Limited Gate Routes for /tim-cat (Tim CAT Mapping)
+$routes->post('api/apps-cat/tim-mapping/gate/verify', 'Apps\Services\CatTimMappingController::verifyGate');
+$routes->group('api/apps-cat/tim-mapping', ['filter' => 'catgate'], static function ($routes) {
+    $routes->get('bootstrap', 'Apps\Services\CatTimMappingController::bootstrap');
+    $routes->post('presence/heartbeat', 'Apps\Services\CatTimMappingController::heartbeatPresence');
+    $routes->get('presence/active', 'Apps\Services\CatTimMappingController::activePresence');
+    $routes->post('tilok', 'Apps\Services\CatTimMappingController::createTilok');
+    $routes->post('tilok/update', 'Apps\Services\CatTimMappingController::updateTilok');
+    $routes->post('tilok/delete', 'Apps\Services\CatTimMappingController::deleteTilok');
+    $routes->post('tilok/status', 'Apps\Services\CatTimMappingController::updateTilokStatus');
+    $routes->post('team', 'Apps\Services\CatTimMappingController::createTeam');
+    $routes->post('team/update', 'Apps\Services\CatTimMappingController::updateTeam');
+    $routes->post('team/delete', 'Apps\Services\CatTimMappingController::deleteTeam');
+    $routes->post('udin-slot', 'Apps\Services\CatTimMappingController::saveUdinSlot');
+    $routes->post('assignment', 'Apps\Services\CatTimMappingController::assignPegawai');
+    $routes->post('assignment/move', 'Apps\Services\CatTimMappingController::moveAssignment');
+    $routes->post('assignment/dates', 'Apps\Services\CatTimMappingController::updateAssignmentDates');
+    $routes->post('assignment/delete', 'Apps\Services\CatTimMappingController::deleteAssignment');
+    $routes->post('assignment/mutate', 'Apps\Services\CatTimMappingController::mutateAssignment');
+    $routes->get('mutation-logs', 'Apps\Services\CatTimMappingController::getMutationLogs');
+    $routes->post('pegawai/update', 'Apps\Services\CatTimMappingController::updatePegawai');
+    $routes->post('sync-pengelola', 'Apps\Services\CatTimMappingController::syncPengelola');
+    $routes->get('rekapitulasi', 'Apps\Services\CatTimMappingController::getRekapitulasi');
+    $routes->get('rekapitulasi/tilok/(:num)', 'Apps\Services\CatTimMappingController::getRekapitulasiTilok/$1');
+});
+
 // $routes->get('backup-database', 'Apps\AppsController::backupDatabase');
 
 $routes->group('', ['filter' => ['jwtauth', 'rbac', 'serviceaccess']], function ($routes) {

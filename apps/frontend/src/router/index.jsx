@@ -83,6 +83,7 @@ const FasilitasiCatPengelolaDokumenDetailPage = lazy(() => import('../modules/se
 const FasilitasiCatPengelolaDokumenBuilderPage = lazy(() => import('../modules/services/sidigi/FasilitasiCatPengelolaDokumenBuilderPage'))
 const FasilitasiCatPengelolaDataPage = lazy(() => import('../modules/services/sidigi/FasilitasiCatPengelolaDataPage'))
 const FasilitasiCatPengelolaMasterPage = lazy(() => import('../modules/services/sidigi/FasilitasiCatPengelolaMasterPage'))
+const FasilitasiCatPengelolaMappingPage = lazy(() => import('../modules/services/sidigi/FasilitasiCatPengelolaMappingPage'))
 const FasilitasiCatRekapitulasiPage = lazy(() => import('../modules/services/sidigi/FasilitasiCatRekapitulasiPage'))
 const CatPublicEsignPage = lazy(() => import('../modules/services/sidigi/CatPublicEsignPage'))
 
@@ -170,7 +171,10 @@ export function AppRouter() {
       location.pathname.startsWith('/laporan/esign/') ||
       location.pathname.startsWith('/esign/') ||
       location.pathname.startsWith('/layanan/fasilitasi-cat/laporan/esign/') ||
-      location.pathname.startsWith('/public/cat-esign')
+      location.pathname.startsWith('/public/cat-esign') ||
+      location.pathname.startsWith('/tim-cat') ||
+      location.pathname.startsWith('/cat-mapping') ||
+      location.pathname.startsWith('/public/cat-mapping')
 
     if (!isPublic) {
       if (!checkIsAuthenticated()) {
@@ -251,6 +255,30 @@ export function AppRouter() {
           <Route
             path="/public/cat-esign/:token"
             element={<CatPublicEsignPage />}
+          />
+          <Route
+            path="/tim-cat"
+            element={<FasilitasiCatPengelolaMappingPage />}
+          />
+          <Route
+            path="/tim-cat/:token"
+            element={<FasilitasiCatPengelolaMappingPage />}
+          />
+          <Route
+            path="/cat-mapping"
+            element={<Navigate to="/tim-cat" replace />}
+          />
+          <Route
+            path="/cat-mapping/:token"
+            element={<Navigate to="/tim-cat" replace />}
+          />
+          <Route
+            path="/public/cat-mapping"
+            element={<Navigate to="/tim-cat" replace />}
+          />
+          <Route
+            path="/public/cat-mapping/:token"
+            element={<Navigate to="/tim-cat" replace />}
           />
 
           {/* Root Redirect */}
@@ -843,6 +871,16 @@ export function AppRouter() {
               <ProtectedRoute authenticated={isAuth}>
                 <AdminLayout title="Master Data & Akses CAT" canvasClassName={SOFT_CANVAS_CLASS}>
                   <FasilitasiCatPengelolaMasterPage />
+                </AdminLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/layanan/fasilitasi-cat/pengelola/mapping-petugas"
+            element={
+              <ProtectedRoute authenticated={isAuth}>
+                <AdminLayout title="Mapping Petugas & Voting CAT" canvasClassName={SOFT_CANVAS_CLASS}>
+                  <FasilitasiCatPengelolaMappingPage />
                 </AdminLayout>
               </ProtectedRoute>
             }

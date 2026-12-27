@@ -36,6 +36,7 @@ class Filters extends BaseFilters
         'jwtauth'       => \App\Filters\JwtAuthFilter::class,
         'rbac'          => \App\Filters\RbacFilter::class,
         'serviceaccess' => \App\Filters\ServiceAccessFilter::class,
+        'catgate'       => \App\Filters\CatGateFilter::class,
         'cors'          => \App\Filters\Cors::class,
     ];
 

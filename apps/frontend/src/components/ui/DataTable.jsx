@@ -22,7 +22,7 @@ export function DataTable({
           <AppSpinner size="lg" strokeWidth={4} />
         </div>
       )}
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto clean-scrollbar">
         <table className={`w-full text-left border-collapse ${minWidth}`}>
           <thead>
             <tr className="bg-[#F7F9FC] dark:bg-slate-900/50 border-b border-[#EAECF0] dark:border-slate-800">
@@ -34,19 +34,15 @@ export function DataTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-[#EAECF0] dark:divide-slate-800">
-            {hasRows ? children : (
-              <tr>
-                <td
-                  colSpan={headers.length}
-                  className="px-6 py-12 text-center text-sm font-semibold text-slate-500 dark:text-slate-400"
-                >
-                  {emptyState || 'Belum ada data untuk ditampilkan.'}
-                </td>
-              </tr>
-            )}
+            {hasRows ? children : null}
           </tbody>
         </table>
       </div>
+      {!hasRows && (
+        <div className="px-6 py-12 flex items-center justify-center text-center text-sm font-semibold text-slate-500 dark:text-slate-400">
+          {emptyState || 'Belum ada data untuk ditampilkan.'}
+        </div>
+      )}
       {meta ? (
         <div className="bg-[#F7F9FC] dark:bg-slate-900/30 px-6 py-4 border-t border-[#EAECF0] dark:border-slate-800 flex flex-col gap-3 md:flex-row md:items-center md:justify-between text-sm">
           <div className="text-slate-600 dark:text-slate-300 font-medium">

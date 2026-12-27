@@ -305,7 +305,10 @@ export function canAccessRoute(path, session = getAuthSession()) {
 
   if (
     cleanPath.startsWith('/layanan/fasilitasi-cat/laporan/esign') ||
-    cleanPath.startsWith('/public/cat-esign')
+    cleanPath.startsWith('/public/cat-esign') ||
+    cleanPath.startsWith('/tim-cat') ||
+    cleanPath.startsWith('/cat-mapping') ||
+    cleanPath.startsWith('/public/cat-mapping')
   ) {
     return true
   }

@@ -26,6 +26,7 @@ export const SearchableSelect = forwardRef(function SearchableSelect(
     className = '',
     menuPlacement = 'auto',
     id,
+    compact = false,
     noOptionsText = 'Tidak ada pilihan yang sesuai',
     loadingText = 'Memuat data...',
   },
@@ -108,18 +109,18 @@ export const SearchableSelect = forwardRef(function SearchableSelect(
   const customStyles = {
     control: (base, state) => ({
       ...base,
-      minHeight: '38px',
-      borderRadius: '0.75rem', // rounded-xl (12px)
-      backgroundColor: isDark ? '#0f172a' : '#ffffff', // slate-900 or white
+      minHeight: compact ? '30px' : '38px',
+      borderRadius: compact ? '0.5rem' : '0.75rem',
+      backgroundColor: isDark ? '#0f172a' : '#ffffff',
       borderColor: state.isFocused
         ? '#175CD3'
         : isDark
-        ? 'rgba(51, 65, 85, 0.8)' // slate-700
-        : 'rgba(203, 213, 225, 0.8)', // slate-300
+        ? 'rgba(51, 65, 85, 0.8)'
+        : 'rgba(203, 213, 225, 0.8)',
       boxShadow: state.isFocused ? '0 0 0 3px rgba(23, 92, 211, 0.15)' : 'none',
       cursor: isDisabled ? 'not-allowed' : 'pointer',
       fontFamily: "'Plus Jakarta Sans', sans-serif",
-      fontSize: '0.8125rem', // 13px
+      fontSize: compact ? '0.75rem' : '0.8125rem',
       transition: 'all 0.15s ease',
       '&:hover': {
         borderColor: state.isFocused ? '#175CD3' : isDark ? '#475569' : '#94a3b8',
@@ -127,7 +128,11 @@ export const SearchableSelect = forwardRef(function SearchableSelect(
     }),
     valueContainer: (base) => ({
       ...base,
-      padding: '2px 10px',
+      padding: compact ? '0px 8px' : '2px 10px',
+    }),
+    indicatorsContainer: (base) => ({
+      ...base,
+      height: compact ? '28px' : '36px',
     }),
     singleValue: (base) => ({
       ...base,
