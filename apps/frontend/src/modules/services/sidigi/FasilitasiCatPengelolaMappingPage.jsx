@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import {
   Kanban,
@@ -12,11 +12,7 @@ import {
   Download,
   RefreshCw,
   RotateCw,
-  Lock,
   LogOut,
-  User,
-  Eye,
-  EyeOff,
   Maximize2,
   Minimize2,
   FolderKanban,
@@ -26,6 +22,7 @@ import {
   AlertCircle,
   BarChart3,
   History,
+  ShieldAlert,
 } from 'lucide-react'
 import { SearchableSelect } from '../../../components/ui/SearchableSelect'
 import { CatMappingTimelineTab } from '../../../components/shared/services/sidigi/cat/pengelola/mapping/CatMappingTimelineTab'
@@ -41,9 +38,22 @@ import { CatMappingMutationLogModal } from '../../../components/shared/services/
 import { CatMappingSkeleton } from '../../../components/shared/services/sidigi/cat/pengelola/mapping/CatMappingSkeleton'
 import { calcTilokQuotas } from '../../../components/shared/services/sidigi/cat/pengelola/mapping/mappingMockData'
 import { catTimMappingApi } from '../../../services/catTimMappingApi'
+import { getAuthSession, isAuthenticated as checkIsAuthenticated } from '../../../services/auth'
 import { exportToXlsx } from '../../../utils/exportXlsxTable'
 
 const PUBLIC_ACCESS_KEY = 'simojang_cat_mapping_actor'
+
+function buildSsoActor() {
+  if (!checkIsAuthenticated()) return null
+  const session = getAuthSession()
+  if (!session?.token) return null
+  const user = session.user || session
+  const nip = String(user.username || user.nip || '').trim()
+  const nama = String(user.fullname || user.nama || nip || 'Pengelola CAT').trim()
+  const peran = String(user.role || 'Pengelola CAT').trim()
+  if (!nip) return null
+  return { nip, nama, peran, mode: 'sso' }
+}
 
 function getInitials(name = '') {
   const parts = String(name).trim().split(/\s+/)
@@ -52,30 +62,25 @@ function getInitials(name = '') {
 }
 
 export default function FasilitasiCatPengelolaMappingPage() {
-  const { token } = useParams()
+  const navigate = useNavigate()
 
-  const [verifiedActor, setVerifiedActor] = useState(() => {
-    try {
-      const saved = sessionStorage.getItem(PUBLIC_ACCESS_KEY)
-      if (!saved) return null
-      const parsed = JSON.parse(saved)
-      return parsed?.token && parsed.token !== 'default' && parsed.token.includes('.') ? parsed : null
-    } catch {
-      return null
-    }
-  })
+  const [verifiedActor, setVerifiedActor] = useState(() => buildSsoActor())
+  const [accessDeniedError, setAccessDeniedError] = useState('')
 
   useEffect(() => {
     const onUnauthorized = (e) => {
+      const status = Number(e?.detail?.status || 401)
+      const msg = e?.detail?.message || ''
+      if (status === 403) {
+        setAccessDeniedError(msg || 'Akun Anda tidak memiliki akses ke Pemetaan Petugas CAT.')
+        return
+      }
+      sessionStorage.removeItem(PUBLIC_ACCESS_KEY)
       setVerifiedActor(null)
-      toast.error(e?.detail?.message || 'Sesi akses berakhir. Silakan verifikasi ulang.')
     }
     window.addEventListener('cat-gate-unauthorized', onUnauthorized)
     return () => window.removeEventListener('cat-gate-unauthorized', onUnauthorized)
   }, [])
-  const [nipInput, setNipInput] = useState('')
-  const [pinInput, setPinInput] = useState('')
-  const [showPin, setShowPin] = useState(false)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [isDark, setIsDark] = useState(() => {
     try {
@@ -108,7 +113,6 @@ export default function FasilitasiCatPengelolaMappingPage() {
   const [rekapSessions, setRekapSessions] = useState([])
   const [tilokRekapSessions, setTilokRekapSessions] = useState([])
   const [isLoadingData, setIsLoadingData] = useState(false)
-  const [isVerifyingGate, setIsVerifyingGate] = useState(false)
   const [mutatingAssignment, setMutatingAssignment] = useState(null)
   const [showMutationLog, setShowMutationLog] = useState(false)
   const [rekapTilok, setRekapTilok] = useState(null)
@@ -297,39 +301,8 @@ export default function FasilitasiCatPengelolaMappingPage() {
     }
   }
 
-  const handleVerifyAccess = async (e) => {
-    e.preventDefault()
-    const cleanNip = nipInput.replace(/\D/g, '')
-    if (cleanNip.length < 8) {
-      toast.error('Masukkan NIP yang valid.')
-      return
-    }
-    setIsVerifyingGate(true)
-    try {
-      const res = await catTimMappingApi.verifyGate(cleanNip, pinInput.trim())
-      const verified = res?.data || {}
-      const actor = {
-        nip: verified.nip || cleanNip,
-        nama: verified.nama || cleanNip,
-        peran: verified.peran || 'Pengelola CAT',
-        token: verified.token || '',
-        routeToken: token || 'default',
-      }
-      sessionStorage.setItem(PUBLIC_ACCESS_KEY, JSON.stringify(actor))
-      setVerifiedActor(actor)
-      toast.success(`Selamat datang, ${actor.nama}`)
-    } catch (err) {
-      toast.error(err?.message || 'Verifikasi akses gagal.')
-    } finally {
-      setIsVerifyingGate(false)
-    }
-  }
-
-  const handleLockSession = () => {
-    sessionStorage.removeItem(PUBLIC_ACCESS_KEY)
-    setVerifiedActor(null)
-    setNipInput('')
-    setPinInput('')
+  const handleBackToHub = () => {
+    navigate('/layanan/fasilitasi-cat/pengelola')
   }
 
   const handleAssignPegawai = async (
@@ -612,85 +585,43 @@ export default function FasilitasiCatPengelolaMappingPage() {
     }
   }
 
-  // Gerbang Akses Ringan (Gaya LoginPage)
+  // Jika belum login SIMOJANG, redirect langsung ke halaman login utama
   if (!verifiedActor) {
+    return <Navigate to="/login?redirect=/tim-cat" replace />
+  }
+
+  // Jika sudah login SIMOJANG namun tidak terdaftar sebagai Pengelola CAT / ADM / KDL
+  if (accessDeniedError) {
     return (
       <div className="min-h-[100dvh] bg-[#F7F9FC] dark:bg-slate-950 flex items-center justify-center p-4 sm:p-6">
-        <div className="w-full max-w-[400px] rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs p-6 sm:p-8 space-y-6">
+        <div className="w-full max-w-[440px] rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs p-6 sm:p-8 text-center space-y-5">
+          <div className="mx-auto w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+            <ShieldAlert className="w-6 h-6" />
+          </div>
           <div className="space-y-1.5">
-            <h1 className="text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white">
-              Mapping Petugas CAT
+            <h1 className="text-lg font-extrabold text-slate-900 dark:text-white">
+              Akses Terbatas
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-              Masukkan NIP terdaftar dan kode akses untuk melanjutkan.
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+              {accessDeniedError}
             </p>
           </div>
-
-          <form onSubmit={handleVerifyAccess} autoComplete="off" className="space-y-4">
-            <div className="space-y-1.5">
-              <label
-                htmlFor="mapping-nip"
-                className="block text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200"
-              >
-                NIP Pegawai
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                  <User className="w-4 h-4" />
-                </div>
-                <input
-                  id="mapping-nip"
-                  type="text"
-                  required
-                  value={nipInput}
-                  onChange={(e) => setNipInput(e.target.value)}
-                  placeholder="Masukkan 18 digit NIP"
-                  autoComplete="off"
-                  className="w-full h-12 pl-10 pr-3.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-950 dark:text-white placeholder:text-slate-400 font-semibold text-sm sm:text-base focus:outline-none focus:border-[#175CD3] focus:ring-4 focus:ring-[#175CD3]/10 transition-all"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <label
-                htmlFor="mapping-pin"
-                className="block text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200"
-              >
-                Kode Akses
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                  <Lock className="w-4 h-4" />
-                </div>
-                <input
-                  id="mapping-pin"
-                  type={showPin ? 'text' : 'password'}
-                  required
-                  value={pinInput}
-                  onChange={(e) => setPinInput(e.target.value)}
-                  placeholder="••••••••"
-                  autoComplete="off"
-                  className="w-full h-12 pl-10 pr-10 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-950 dark:text-white placeholder:text-slate-400 font-semibold text-sm sm:text-base tracking-wider focus:outline-none focus:border-[#175CD3] focus:ring-4 focus:ring-[#175CD3]/10 transition-all"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPin((prev) => !prev)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
-                  aria-label={showPin ? 'Sembunyikan kode akses' : 'Tampilkan kode akses'}
-                >
-                  {showPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-            </div>
-
+          <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
             <button
-              type="submit"
-              disabled={isVerifyingGate}
-              className="w-full h-12 rounded-xl bg-[#175CD3] hover:bg-[#1249A8] active:bg-[#0F3D8F] disabled:opacity-60 text-white text-sm font-bold shadow-xs transition-all cursor-pointer"
+              type="button"
+              onClick={() => navigate('/layanan/fasilitasi-cat/pengelola')}
+              className="flex-1 h-10 rounded-xl bg-[#175CD3] hover:bg-[#1249A8] text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
             >
-              {isVerifyingGate ? 'Memverifikasi...' : 'Masuk'}
+              Ke Hub Pengelola
             </button>
-          </form>
+            <button
+              type="button"
+              onClick={() => navigate('/dashboard')}
+              className="flex-1 h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+            >
+              Ke Beranda
+            </button>
+          </div>
         </div>
       </div>
     )
@@ -884,9 +815,9 @@ export default function FasilitasiCatPengelolaMappingPage() {
 
           <button
             type="button"
-            onClick={handleLockSession}
+            onClick={handleBackToHub}
             className="w-8 h-8 rounded-lg border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer"
-            title="Kunci Sesi"
+            title="Kembali ke Hub Pengelola"
           >
             <LogOut className="w-4 h-4" />
           </button>

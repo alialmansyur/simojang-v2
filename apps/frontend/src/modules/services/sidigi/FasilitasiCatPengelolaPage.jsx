@@ -102,6 +102,19 @@ function PengelolaHubContent({ accessInfo }) {
         codeClass: 'bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300',
         actionText: 'Buka Master Data',
       },
+      {
+        id: 'pemetaan-petugas',
+        path: '/tim-cat',
+        externalNewTab: true,
+        code: 'PEMETAAN',
+        category: 'PETUGAS & LOKASI',
+        title: 'Pemetaan Petugas CAT',
+        badgeText: 'Workspace',
+        badgeClass:
+          'bg-cyan-50 text-cyan-700 dark:bg-cyan-950/40 dark:text-cyan-300',
+        codeClass: 'bg-cyan-50 text-cyan-700 dark:bg-cyan-950/40 dark:text-cyan-300',
+        actionText: 'Buka Pemetaan (Tab Baru)',
+      },
     ]
   }, [summary])
 
@@ -122,7 +135,14 @@ function PengelolaHubContent({ accessInfo }) {
         {portalCards.map((card) => (
           <div
             key={card.id}
-            onClick={() => navigate(card.path)}
+            onClick={() => {
+              if (card.externalNewTab) {
+                const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '')
+                window.open(`${base}${card.path}`, '_blank', 'noopener,noreferrer')
+                return
+              }
+              navigate(card.path)
+            }}
             className="group relative bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 rounded-2xl transition-all duration-200 p-4 sm:p-4.5 min-h-40 flex flex-col justify-between shadow-xs hover:shadow-sm hover:border-[#175CD3]/30 cursor-pointer"
           >
             <div>

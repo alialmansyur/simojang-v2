@@ -102,6 +102,7 @@ class CatGateFilter implements FilterInterface
                             $_SERVER['HTTP_X_CAT_VERIFIED_NAMA'] = trim((string) ($userRow['fullname'] ?? $userRow['username']));
                             return null;
                         }
+                        return $this->jsonError($request, 403, 'Akun Anda tidak memiliki akses ke Pemetaan Petugas CAT.');
                     }
                 }
             } catch (\Throwable $e) {

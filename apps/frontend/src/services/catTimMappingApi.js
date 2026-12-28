@@ -1,4 +1,5 @@
 import { API_BASE_URL, ApiError } from './api'
+import { getAuthSession } from './auth'
 
 const BASE_PATH = `${API_BASE_URL}/api/apps-cat/tim-mapping`
 const PUBLIC_ACCESS_KEY = 'simojang_cat_mapping_actor'
@@ -6,16 +7,16 @@ const PUBLIC_ACCESS_KEY = 'simojang_cat_mapping_actor'
 function getGateHeaders() {
   const headers = {}
   try {
+    const authSession = getAuthSession()
+    if (authSession?.token) {
+      headers.Authorization = `Bearer ${authSession.token}`
+    }
     const rawActor = sessionStorage.getItem(PUBLIC_ACCESS_KEY)
     if (rawActor) {
       const parsed = JSON.parse(rawActor)
       if (parsed?.token) {
         headers['X-Cat-Gate-Token'] = parsed.token
       }
-    }
-    const jwt = localStorage.getItem('token')
-    if (jwt) {
-      headers.Authorization = `Bearer ${jwt}`
     }
   } catch {
     // ignore storage access errors
@@ -60,7 +61,11 @@ async function request(path, { method = 'GET', body, params } = {}) {
   if ((res.status === 401 || res.status === 403) && path !== '/gate/verify') {
     try {
       sessionStorage.removeItem(PUBLIC_ACCESS_KEY)
-      window.dispatchEvent(new CustomEvent('cat-gate-unauthorized', { detail: { message: json?.message } }))
+      window.dispatchEvent(
+        new CustomEvent('cat-gate-unauthorized', {
+          detail: { status: res.status, message: json?.message },
+        })
+      )
     } catch {
       // ignore
     }
