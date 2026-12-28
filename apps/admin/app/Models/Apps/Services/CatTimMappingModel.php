@@ -257,24 +257,10 @@ class CatTimMappingModel extends Model
             }
         }
 
-        // Pegawai Pool: Live dari data_pegawai + unit_kerja, di-LEFT JOIN ke mapping cfg_cat_petugas
+        // Pegawai Pool: Live dari data_pegawai + unit_kerja, digabung di PHP dengan cfg_cat_petugas (menghindari collation mismatch antar tabel)
         $pegawaiRows = $this->db->table('data_pegawai p')
-            ->select('
-                p.nip,
-                p.nama,
-                COALESCE(uk.nama, cp.tim_kerja, "Kantor Regional III BKN") AS tim_kerja,
-                cp.domisili_kecamatan,
-                cp.domisili_kota,
-                cp.jabatan_usulan,
-                COALESCE(cp.jabatan_final, "Pengawas") AS jabatan_final,
-                COALESCE(cp.jabatan_aktual, "Pengawas") AS jabatan_aktual,
-                COALESCE(cp.bisa_bertugas, "Ya") AS bisa_bertugas,
-                COALESCE(cp.status_tugas, "Hanya Dalam Kota") AS status_tugas,
-                COALESCE(cp.status_verifikasi, "approved") AS status_verifikasi,
-                cp.catatan
-            ', false)
+            ->select('p.nip, p.nama, uk.nama AS unit_kerja_nama')
             ->join('data_pegawai_unit_kerja uk', 'uk.id = p.unit_kerja_id', 'left')
-            ->join('cfg_cat_petugas cp', 'cp.nip = p.nip', 'left')
             ->where('p.is_status', 1)
             ->where('p.nip IS NOT NULL')
             ->where('p.nip !=', '')
@@ -282,7 +268,35 @@ class CatTimMappingModel extends Model
             ->get()
             ->getResultArray();
 
-        $pegawaiPool = $pegawaiRows;
+        $petugasMap = [];
+        if ($this->db->tableExists('cfg_cat_petugas')) {
+            $cpRows = $this->db->table('cfg_cat_petugas')->get()->getResultArray();
+            foreach ($cpRows as $cp) {
+                $cpNip = trim((string) ($cp['nip'] ?? ''));
+                if ($cpNip !== '') {
+                    $petugasMap[$cpNip] = $cp;
+                }
+            }
+        }
+
+        $pegawaiPool = array_map(static function ($p) use ($petugasMap) {
+            $nip = trim((string) ($p['nip'] ?? ''));
+            $cp  = $petugasMap[$nip] ?? [];
+            return [
+                'nip'                => $nip,
+                'nama'               => $p['nama'],
+                'tim_kerja'          => $p['unit_kerja_nama'] ?: ($cp['tim_kerja'] ?? 'Kantor Regional III BKN'),
+                'domisili_kecamatan' => $cp['domisili_kecamatan'] ?? null,
+                'domisili_kota'      => $cp['domisili_kota'] ?? null,
+                'jabatan_usulan'     => $cp['jabatan_usulan'] ?? null,
+                'jabatan_final'      => !empty($cp['jabatan_final']) ? $cp['jabatan_final'] : 'Pengawas',
+                'jabatan_aktual'     => !empty($cp['jabatan_aktual']) ? $cp['jabatan_aktual'] : 'Pengawas',
+                'bisa_bertugas'      => !empty($cp['bisa_bertugas']) ? $cp['bisa_bertugas'] : 'Ya',
+                'status_tugas'       => !empty($cp['status_tugas']) ? $cp['status_tugas'] : 'Hanya Dalam Kota',
+                'status_verifikasi'  => !empty($cp['status_verifikasi']) ? $cp['status_verifikasi'] : 'approved',
+                'catatan'            => $cp['catatan'] ?? null,
+            ];
+        }, $pegawaiRows);
 
         // Assignments for active seleksi
         $assignmentRows = $activeSeleksiId > 0
