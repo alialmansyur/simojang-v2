@@ -67,6 +67,7 @@ $routes->post('api/apps-cat/tim-mapping/gate/verify', 'Apps\Services\CatTimMappi
 $routes->group('api/apps-cat/tim-mapping', ['filter' => 'catgate'], static function ($routes) {
     $routes->get('bootstrap', 'Apps\Services\CatTimMappingController::bootstrap');
     $routes->post('presence/heartbeat', 'Apps\Services\CatTimMappingController::heartbeatPresence');
+    $routes->post('presence/leave', 'Apps\Services\CatTimMappingController::leavePresence');
     $routes->get('presence/active', 'Apps\Services\CatTimMappingController::activePresence');
     $routes->post('tilok', 'Apps\Services\CatTimMappingController::createTilok');
     $routes->post('tilok/update', 'Apps\Services\CatTimMappingController::updateTilok');

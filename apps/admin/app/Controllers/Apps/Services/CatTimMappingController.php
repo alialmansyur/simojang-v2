@@ -81,6 +81,16 @@ class CatTimMappingController extends BaseController
         ]);
     }
 
+    public function leavePresence(): ResponseInterface
+    {
+        $data = $this->payload();
+        $nip  = (string) ($data['actor_nip'] ?? $data['nip'] ?? '');
+        return $this->response->setJSON([
+            'status' => 'success',
+            'data'   => $this->model->leavePresence($nip),
+        ]);
+    }
+
     public function activePresence(): ResponseInterface
     {
         return $this->response->setJSON([

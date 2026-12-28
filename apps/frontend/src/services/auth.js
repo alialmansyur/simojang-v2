@@ -300,6 +300,17 @@ export async function logoutCurrentUser() {
     const rawBase = import.meta.env.VITE_API_BASE_URL
     const apiBaseUrl = rawBase && rawBase.trim() ? rawBase.trim().replace(/\/+$/, '') : ''
     try {
+      await fetch(`${apiBaseUrl}/api/apps-cat/tim-mapping/presence/leave`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+          Authorization: token.startsWith('Bearer ') ? token : `Bearer ${token}`,
+        },
+        body: '{}',
+        keepalive: true,
+      }).catch(() => {})
       await fetch(`${apiBaseUrl}/auth/logout`, {
         method: 'POST',
         headers: {

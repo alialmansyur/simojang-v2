@@ -93,6 +93,25 @@ export const catTimMappingApi = {
   heartbeatPresence(payload) {
     return request('/presence/heartbeat', { method: 'POST', body: payload })
   },
+  leavePresenceKeepalive() {
+    try {
+      const headers = {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest',
+        ...getGateHeaders(),
+      }
+      if (!headers.Authorization && !headers['X-Cat-Gate-Token']) return
+      fetch(`${BASE_PATH}/presence/leave`, {
+        method: 'POST',
+        headers,
+        body: '{}',
+        keepalive: true,
+      }).catch(() => {})
+    } catch {
+      // ignore unload errors
+    }
+  },
   getActivePresence() {
     return request('/presence/active')
   },

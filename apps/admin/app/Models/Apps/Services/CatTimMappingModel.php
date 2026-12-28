@@ -106,7 +106,20 @@ class CatTimMappingModel extends Model
     }
 
     /**
-     * Ambil daftar user aktif dalam 2 menit terakhir.
+     * Hapus presence user saat menutup tab, keluar dari halaman, atau logout.
+     */
+    public function leavePresence(string $nip): array
+    {
+        $cleanNip = preg_replace('/\D+/', '', trim($nip));
+        if ($cleanNip !== '' && $this->db->tableExists('txn_cat_presence')) {
+            $this->db->table('txn_cat_presence')->where('nip', $cleanNip)->delete();
+        }
+
+        return $this->getActivePresence();
+    }
+
+    /**
+     * Ambil daftar user aktif dalam 45 detik terakhir (heartbeat tiap 20 detik).
      */
     public function getActivePresence(): array
     {
@@ -114,7 +127,7 @@ class CatTimMappingModel extends Model
             return [];
         }
 
-        $cutoff = date('Y-m-d H:i:s', time() - 120);
+        $cutoff = date('Y-m-d H:i:s', time() - 45);
         $rows = $this->db->table('txn_cat_presence')
             ->where('last_seen_at >=', $cutoff)
             ->orderBy('last_seen_at', 'DESC')

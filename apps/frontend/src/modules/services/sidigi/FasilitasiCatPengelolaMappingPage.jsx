@@ -254,11 +254,26 @@ export default function FasilitasiCatPengelolaMappingPage() {
 
     sendHeartbeat()
     const interval = setInterval(sendHeartbeat, 20000)
+    const handleUnload = () => {
+      catTimMappingApi.leavePresenceKeepalive()
+    }
+    window.addEventListener('pagehide', handleUnload)
+    window.addEventListener('beforeunload', handleUnload)
+
     return () => {
       active = false
       clearInterval(interval)
+      window.removeEventListener('pagehide', handleUnload)
+      window.removeEventListener('beforeunload', handleUnload)
     }
   }, [verifiedActor, activeTab])
+
+  useEffect(() => {
+    if (!verifiedActor) return
+    return () => {
+      catTimMappingApi.leavePresenceKeepalive()
+    }
+  }, [verifiedActor])
 
   useEffect(() => {
     if (!showAddTilok && !showGapModal && !showActiveUsersModal) return
@@ -302,6 +317,7 @@ export default function FasilitasiCatPengelolaMappingPage() {
   }
 
   const handleBackToHub = () => {
+    catTimMappingApi.leavePresenceKeepalive()
     navigate('/layanan/fasilitasi-cat/pengelola')
   }
 
