@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import ReactApexChart from 'react-apexcharts'
 import {
   Search,
@@ -13,6 +13,8 @@ import {
   Users,
   Award,
   BarChart3,
+  Plus,
+  Minus,
 } from 'lucide-react'
 import { DataTable } from '../../../../../../ui/DataTable'
 import { SearchableSelect } from '../../../../../../ui/SearchableSelect'
@@ -42,6 +44,16 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
   const [sortBy, setSortBy] = useState({ key: 'period_date', dir: 'desc' })
   const [page, setPage] = useState(1)
   const [showCharts, setShowCharts] = useState(true)
+  const [expandedIds, setExpandedIds] = useState(() => new Set())
+
+  const toggleExpand = (id) => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
 
   const isDark =
     typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
@@ -468,7 +480,10 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
     'inline-flex items-center gap-1 hover:text-[#175CD3] dark:hover:text-blue-400 cursor-pointer whitespace-nowrap'
 
   const tableHeaders = [
-    <div key="th-tilok" className="space-y-1.5 min-w-[185px] normal-case tracking-normal font-medium">
+    <span key="th-expand" className="sr-only">
+      Detail
+    </span>,
+    <div key="th-tilok" className="space-y-1.5 min-w-[160px] normal-case tracking-normal font-medium">
       <div className="uppercase tracking-wider font-bold text-slate-700 dark:text-slate-200">
         Titik Lokasi
       </div>
@@ -485,7 +500,7 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
         placeholder="Semua Tilok"
       />
     </div>,
-    <div key="th-instansi" className="space-y-1.5 min-w-[180px] normal-case tracking-normal font-medium">
+    <div key="th-instansi" className="space-y-1.5 min-w-[160px] normal-case tracking-normal font-medium">
       <div className="uppercase tracking-wider font-bold text-slate-700 dark:text-slate-200">
         Instansi
       </div>
@@ -501,92 +516,52 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
         placeholder="Semua Instansi"
       />
     </div>,
-    <div key="th-tanggal" className="space-y-1.5 min-w-[135px] normal-case tracking-normal font-medium">
+    <div key="th-tanggal" className="space-y-1.5 min-w-[155px] normal-case tracking-normal font-medium">
       <button
         type="button"
         onClick={() => toggleSort('period_date')}
         className={`${sortBtnCls} uppercase tracking-wider font-bold text-slate-700 dark:text-slate-200`}
       >
-        <span>Tanggal</span>
+        <span>Tanggal / Sesi</span>
         <ArrowUpDown className="w-3 h-3 opacity-60" />
       </button>
-      <SearchableSelect
-        compact
-        isClearable={false}
-        options={dateSelectOptions}
-        value={selectedDate}
-        onChange={(val) => {
-          setSelectedDate(String(val || 'ALL'))
-          setPage(1)
-        }}
-        placeholder="Semua"
-      />
-    </div>,
-    <div key="th-sesi" className="space-y-1.5 min-w-[110px] normal-case tracking-normal font-medium">
-      <div className="uppercase tracking-wider font-bold text-slate-700 dark:text-slate-200">
-        Sesi
+      <div className="flex items-center gap-1.5">
+        <div className="flex-1 min-w-0">
+          <SearchableSelect
+            compact
+            isClearable={false}
+            options={dateSelectOptions}
+            value={selectedDate}
+            onChange={(val) => {
+              setSelectedDate(String(val || 'ALL'))
+              setPage(1)
+            }}
+            placeholder="Tanggal"
+          />
+        </div>
+        <div className="w-20 shrink-0">
+          <SearchableSelect
+            compact
+            isClearable={false}
+            options={sesiSelectOptions}
+            value={selectedSesi}
+            onChange={(val) => {
+              setSelectedSesi(String(val || 'ALL'))
+              setPage(1)
+            }}
+            placeholder="Sesi"
+          />
+        </div>
       </div>
-      <SearchableSelect
-        compact
-        isClearable={false}
-        options={sesiSelectOptions}
-        value={selectedSesi}
-        onChange={(val) => {
-          setSelectedSesi(String(val || 'ALL'))
-          setPage(1)
-        }}
-        placeholder="Semua"
-      />
     </div>,
     <button key="th-hadir" type="button" onClick={() => toggleSort('hadir')} className={sortBtnCls}>
-      <span>Hadir</span>
-      <ArrowUpDown className="w-3 h-3 opacity-60" />
-    </button>,
-    <button
-      key="th-absen"
-      type="button"
-      onClick={() => toggleSort('tidak_hadir')}
-      className={sortBtnCls}
-    >
-      <span>Tidak Hadir</span>
-      <ArrowUpDown className="w-3 h-3 opacity-60" />
-    </button>,
-    <button
-      key="th-reschedule"
-      type="button"
-      onClick={() => toggleSort('reschedule')}
-      className={sortBtnCls}
-    >
-      <span>Jadwal Ulang</span>
-      <ArrowUpDown className="w-3 h-3 opacity-60" />
-    </button>,
-    <button key="th-total" type="button" onClick={() => toggleSort('total')} className={sortBtnCls}>
-      <span>Total</span>
-      <ArrowUpDown className="w-3 h-3 opacity-60" />
-    </button>,
-    <button key="th-min" type="button" onClick={() => toggleSort('nilai_min')} className={sortBtnCls}>
-      <span>Nilai Min</span>
+      <span>Hadir / Total</span>
       <ArrowUpDown className="w-3 h-3 opacity-60" />
     </button>,
     <button key="th-max" type="button" onClick={() => toggleSort('nilai_max')} className={sortBtnCls}>
-      <span>Nilai Max</span>
+      <span>Nilai (Min – Max)</span>
       <ArrowUpDown className="w-3 h-3 opacity-60" />
     </button>,
-    <div key="th-petugas" className="space-y-1.5 min-w-[130px] normal-case tracking-normal font-medium">
-      <div className="uppercase tracking-wider font-bold text-slate-700 dark:text-slate-200">
-        Petugas
-      </div>
-      <input
-        type="text"
-        value={petugasFilter}
-        onChange={(e) => {
-          setPetugasFilter(e.target.value)
-          setPage(1)
-        }}
-        placeholder="Filter..."
-        className="w-full h-[30px] px-2.5 rounded-lg border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:border-[#175CD3]"
-      />
-    </div>,
   ]
 
   return (
@@ -836,7 +811,7 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
           headers={tableHeaders}
           paginationMeta={paginationMeta}
           onPageChange={setPage}
-          minWidth="min-w-[1280px]"
+          minWidth="min-w-full"
           emptyState={
             <div className="flex flex-col items-center justify-center py-5 gap-3 max-w-sm mx-auto">
               <svg
@@ -899,48 +874,111 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
             const tidakHadir = Number(s.tidak_hadir || 0)
             const reschedule = Number(s.reschedule || 0)
             const rowTotal = hadir + tidakHadir + reschedule
+            const isExpanded = expandedIds.has(s.id)
 
             return (
-              <tr
-                key={s.id}
-                className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors text-xs"
-              >
-                <td className="px-6 py-3.5 font-bold text-slate-900 dark:text-white">
-                  {tilokName}
-                </td>
-                <td className="px-6 py-3.5 font-semibold text-slate-700 dark:text-slate-200">
-                  {s.instansi_nama}
-                </td>
-                <td className="px-6 py-3.5 text-slate-600 dark:text-slate-300 whitespace-nowrap font-medium">
-                  {formatDateId(s.period_date)}
-                </td>
-                <td className="px-6 py-3.5">
-                  <span className="inline-flex px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 font-bold text-slate-700 dark:text-slate-200">
-                    Sesi {s.sesi}
-                  </span>
-                </td>
-                <td className="px-6 py-3.5 font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
-                  {hadir.toLocaleString('id-ID')}
-                </td>
-                <td className="px-6 py-3.5 font-bold text-rose-600 dark:text-rose-400 tabular-nums">
-                  {tidakHadir.toLocaleString('id-ID')}
-                </td>
-                <td className="px-6 py-3.5 font-bold text-amber-600 dark:text-amber-400 tabular-nums">
-                  {reschedule.toLocaleString('id-ID')}
-                </td>
-                <td className="px-6 py-3.5 font-bold text-slate-900 dark:text-white tabular-nums">
-                  {rowTotal.toLocaleString('id-ID')}
-                </td>
-                <td className="px-6 py-3.5 font-bold text-slate-700 dark:text-slate-200 tabular-nums">
-                  {s.nilai_min}
-                </td>
-                <td className="px-6 py-3.5 font-bold text-[#175CD3] dark:text-blue-400 tabular-nums">
-                  {s.nilai_max}
-                </td>
-                <td className="px-6 py-3.5 font-medium text-slate-600 dark:text-slate-300">
-                  {s.created_by}
-                </td>
-              </tr>
+              <Fragment key={s.id}>
+                <tr className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors text-[13px]">
+                  <td className="pl-4 pr-1 py-3.5 w-10">
+                    <button
+                      type="button"
+                      onClick={() => toggleExpand(s.id)}
+                      className="w-7 h-7 rounded-lg border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-slate-600 dark:text-slate-300 hover:text-[#175CD3] flex items-center justify-center transition-colors cursor-pointer"
+                      title={isExpanded ? 'Tutup detail' : 'Lihat detail sesi'}
+                    >
+                      {isExpanded ? <Minus className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                    </button>
+                  </td>
+                  <td className="px-4 py-3.5 font-bold text-slate-900 dark:text-white">
+                    <div className="line-clamp-2 max-w-[240px]" title={tilokName}>
+                      {tilokName}
+                    </div>
+                  </td>
+                  <td className="px-4 py-3.5 font-semibold text-slate-700 dark:text-slate-200">
+                    <div className="line-clamp-2 max-w-[240px]" title={s.instansi_nama}>
+                      {s.instansi_nama}
+                    </div>
+                  </td>
+                  <td className="px-4 py-3.5 whitespace-nowrap">
+                    <div className="flex items-center gap-2">
+                      <span className="text-slate-600 dark:text-slate-300 font-medium">
+                        {formatDateId(s.period_date)}
+                      </span>
+                      <span className="inline-flex px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200">
+                        Sesi {s.sesi}
+                      </span>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3.5 whitespace-nowrap tabular-nums">
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                        {hadir.toLocaleString('id-ID')}
+                      </span>
+                      <span className="text-slate-400">/</span>
+                      <span className="font-semibold text-slate-700 dark:text-slate-200">
+                        {rowTotal.toLocaleString('id-ID')}
+                      </span>
+                      <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                        {formatPct(hadir, rowTotal)}
+                      </span>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3.5 whitespace-nowrap tabular-nums">
+                    <span className="font-semibold text-slate-600 dark:text-slate-300">
+                      {s.nilai_min}
+                    </span>
+                    <span className="mx-1 text-slate-400">–</span>
+                    <span className="font-bold text-[#175CD3] dark:text-blue-400">
+                      {s.nilai_max}
+                    </span>
+                  </td>
+                </tr>
+
+                {isExpanded && (
+                  <tr className="bg-slate-50/70 dark:bg-slate-800/30">
+                    <td colSpan={6} className="px-6 py-3.5">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3 text-xs">
+                        <div>
+                          <div className="text-slate-400 font-semibold">Hadir</div>
+                          <div className="font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-nums">
+                            {hadir.toLocaleString('id-ID')}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-slate-400 font-semibold">Tidak Hadir</div>
+                          <div className="font-bold text-rose-600 dark:text-rose-400 mt-0.5 tabular-nums">
+                            {tidakHadir.toLocaleString('id-ID')}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-slate-400 font-semibold">Jadwal Ulang</div>
+                          <div className="font-bold text-amber-600 dark:text-amber-400 mt-0.5 tabular-nums">
+                            {reschedule.toLocaleString('id-ID')}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-slate-400 font-semibold">Total Peserta</div>
+                          <div className="font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">
+                            {rowTotal.toLocaleString('id-ID')}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-slate-400 font-semibold">Nilai Min / Max</div>
+                          <div className="font-bold text-[#175CD3] dark:text-blue-400 mt-0.5 tabular-nums">
+                            {s.nilai_min} / {s.nilai_max}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-slate-400 font-semibold">Petugas Input</div>
+                          <div className="font-semibold text-slate-700 dark:text-slate-200 mt-0.5 truncate">
+                            {s.created_by || '-'}
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
             )
           })}
         </DataTable>
