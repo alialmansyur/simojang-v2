@@ -10,7 +10,6 @@ import {
   Plus,
   X,
   Download,
-  RefreshCw,
   RotateCw,
   LogOut,
   Maximize2,
@@ -594,16 +593,6 @@ export default function FasilitasiCatPengelolaMappingPage() {
     })
   }
 
-  const handleSyncToTimCat = async () => {
-    if (!selectedSeleksiId) return
-    try {
-      const res = await catTimMappingApi.syncPengelola(selectedSeleksiId)
-      toast.success(res?.message || 'Sinkronisasi ke Tim CAT berhasil.')
-    } catch (err) {
-      toast.error(err?.message || 'Gagal melakukan sinkronisasi ke Tim CAT.')
-    }
-  }
-
   // Jika belum login SIMOJANG, redirect langsung ke halaman login utama
   if (!verifiedActor) {
     return <Navigate to="/login?redirect=/tim-cat" replace />
@@ -679,65 +668,9 @@ export default function FasilitasiCatPengelolaMappingPage() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between xl:justify-end gap-2 flex-wrap">
-          <div className="flex items-center gap-2 flex-wrap">
-            {mutationLogs.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setShowMutationLog(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer"
-              >
-                <History className="w-4 h-4 text-[#175CD3]" />
-                <span>Riwayat Mutasi</span>
-                <span className="px-1.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-[#175CD3] dark:text-blue-300 text-xs font-bold tabular-nums">
-                  {mutationLogs.length}
-                </span>
-              </button>
-            )}
-            {assignments.length > 0 && incompleteTiloks.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setShowGapModal(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-amber-300/70 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer"
-                title="Lihat daftar lokasi yang kuota petugasnya belum lengkap"
-              >
-                <AlertCircle className="w-4 h-4" />
-                <span>{incompleteTiloks.length} Lokasi Belum Lengkap</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              data-tour="tour-btn-export"
-              onClick={handleExportExcel}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer"
-            >
-              <Download className="w-4 h-4 text-emerald-600" />
-              <span>Unduh Excel</span>
-            </button>
-
-            <button
-              type="button"
-              data-tour="tour-btn-sync"
-              onClick={handleSyncToTimCat}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer"
-            >
-              <RefreshCw className="w-4 h-4 text-[#175CD3]" />
-              <span>Sinkron ke Tim CAT</span>
-            </button>
-
-            <button
-              type="button"
-              data-tour="tour-btn-add-tilok"
-              onClick={() => handleOpenAddTilok('persiapan')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#175CD3] hover:bg-[#1249A8] text-white text-[13px] sm:text-sm font-bold shadow-xs transition-colors cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Tambah Tilok</span>
-            </button>
-          </div>
-
-          <div data-tour="tour-utilities" className="flex items-center gap-2 pl-1 flex-wrap">
+        <div className="flex flex-col items-start xl:items-end gap-2">
+          {/* Baris 1 Kanan: Presence + Icon Utilities */}
+          <div data-tour="tour-utilities" className="flex items-center gap-2 flex-wrap">
           {/* Real-time Active Users Avatar Stack with Hover Preview & Click Modal */}
           <div className="relative group/presence mr-1">
             <button
@@ -835,7 +768,55 @@ export default function FasilitasiCatPengelolaMappingPage() {
           >
             <LogOut className="w-4 h-4" />
           </button>
-        </div>
+          </div>
+
+          {/* Baris 2 Kanan: Tombol Aksi Utama */}
+          <div className="flex items-center gap-2 flex-wrap">
+            {mutationLogs.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowMutationLog(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer"
+              >
+                <History className="w-4 h-4 text-[#175CD3]" />
+                <span>Riwayat Mutasi</span>
+                <span className="px-1.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-[#175CD3] dark:text-blue-300 text-xs font-bold tabular-nums">
+                  {mutationLogs.length}
+                </span>
+              </button>
+            )}
+            {assignments.length > 0 && incompleteTiloks.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowGapModal(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-amber-300/70 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer"
+                title="Lihat daftar lokasi yang kuota petugasnya belum lengkap"
+              >
+                <AlertCircle className="w-4 h-4" />
+                <span>{incompleteTiloks.length} Lokasi Belum Lengkap</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              data-tour="tour-btn-export"
+              onClick={handleExportExcel}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer"
+            >
+              <Download className="w-4 h-4 text-emerald-600" />
+              <span>Unduh Excel</span>
+            </button>
+
+            <button
+              type="button"
+              data-tour="tour-btn-add-tilok"
+              onClick={() => handleOpenAddTilok('persiapan')}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#175CD3] hover:bg-[#1249A8] text-white text-[13px] sm:text-sm font-bold shadow-xs transition-colors cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Tambah Tilok</span>
+            </button>
+          </div>
         </div>
       </div>
 
