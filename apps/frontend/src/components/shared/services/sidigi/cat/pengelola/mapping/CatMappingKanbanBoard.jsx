@@ -16,7 +16,6 @@ import {
   calcTilokQuotas,
   findAssignmentConflict,
   ROLE_LIST,
-  TIM_KERJA_OPTIONS,
 } from './mappingMockData'
 
 const ROLE_ACCENT = {
@@ -183,6 +182,14 @@ export function CatMappingKanbanBoard({
       ),
     [pegawaiList]
   )
+
+  const timKerjaOptions = useMemo(() => {
+    const set = new Set()
+    eligiblePool.forEach((p) => {
+      if (p.tim_kerja) set.add(p.tim_kerja)
+    })
+    return ['Semua Tim Kerja', ...Array.from(set).sort((a, b) => a.localeCompare(b, 'id'))]
+  }, [eligiblePool])
 
   const tilokMap = useMemo(() => new Map(tilokList.map((t) => [t.id, t])), [tilokList])
 
@@ -579,16 +586,16 @@ export function CatMappingKanbanBoard({
           onMouseUp={stopPanning}
           onMouseLeave={stopPanning}
           onDragOver={handleContainerDragOver}
-          className={`overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${isPanning ? 'cursor-grabbing select-none' : 'cursor-grab'}`}
+          className={`w-full max-h-[calc(100vh-230px)] overflow-auto overscroll-x-contain [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${isPanning ? 'cursor-grabbing select-none' : 'cursor-grab'}`}
         >
-          <table className="w-full border-collapse text-left">
-            <thead>
-              <tr className="bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200/60 dark:border-slate-800/60">
-                <th className="sticky left-0 z-20 min-w-[115px] w-[115px] sm:min-w-[170px] sm:w-[170px] bg-slate-50 dark:bg-slate-900 py-3.5 px-3 sm:px-4 text-xs font-semibold text-slate-600 dark:text-slate-300 border-r border-slate-200/60 dark:border-slate-800/60">
+          <table className="w-max min-w-full border-separate border-spacing-0 text-left">
+            <thead className="sticky top-0 z-30 bg-slate-50 dark:bg-slate-800">
+              <tr className="bg-slate-50 dark:bg-slate-800">
+                <th className="sticky left-0 top-0 z-40 min-w-[115px] w-[115px] sm:min-w-[170px] sm:w-[170px] bg-slate-50 dark:bg-slate-800 py-3.5 px-3 sm:px-4 text-xs font-semibold text-slate-600 dark:text-slate-300 border-b border-r border-slate-200/60 dark:border-slate-800/60">
                   Jabatan Tim
                 </th>
                 {visibleUnits.length === 0 ? (
-                  <th className="py-6 px-6 text-xs font-medium text-slate-500">
+                  <th className="bg-slate-50 dark:bg-slate-800 py-6 px-6 text-xs font-medium text-slate-500 border-b border-slate-200/60 dark:border-slate-800/60">
                     Tidak ada titik lokasi / jadwal yang sesuai filter.
                   </th>
                 ) : (
@@ -604,7 +611,7 @@ export function CatMappingKanbanBoard({
                     return (
                       <th
                         key={unit.unitId}
-                        className="group/th min-w-[276px] w-[276px] py-3.5 px-4 align-top border-r border-slate-200/60 dark:border-slate-800/60 last:border-r-0"
+                        className="group/th min-w-[276px] w-[276px] bg-slate-50 dark:bg-slate-800 py-3.5 px-4 align-top border-b border-r border-slate-200/60 dark:border-slate-800/60 last:border-r-0"
                       >
                         <div className="flex items-start justify-between gap-2 min-h-[40px]">
                           <div className="min-w-0">
@@ -723,13 +730,14 @@ export function CatMappingKanbanBoard({
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-slate-200/60 dark:divide-slate-800/60">
-              {ROLE_LIST.map((role) => {
+            <tbody>
+              {ROLE_LIST.map((role, roleIdx) => {
                 const roleAccent = ROLE_ACCENT[role] || ROLE_ACCENT.Pengawas
+                const rowBorderBottom = roleIdx < ROLE_LIST.length - 1 ? 'border-b border-slate-200/60 dark:border-slate-800/60' : ''
                 return (
                 <tr key={role} className="align-top">
                   <td
-                    className={`sticky left-0 z-10 bg-white dark:bg-slate-900 py-4 px-5 border-r border-slate-200/60 dark:border-slate-800/60 ${roleAccent.borderLeft}`}
+                    className={`sticky left-0 z-20 bg-white dark:bg-slate-900 py-4 px-5 border-r border-slate-200/60 dark:border-slate-800/60 ${rowBorderBottom} ${roleAccent.borderLeft}`}
                   >
                     <div className="flex items-center gap-2">
                       <span className={`w-2 h-2 rounded-full shrink-0 ${roleAccent.dot}`} />
@@ -768,7 +776,7 @@ export function CatMappingKanbanBoard({
                           if (dragOverCell === cellKey) setDragOverCell(null)
                         }}
                         onDrop={(e) => handleDropOnCell(e, role, unit)}
-                        className={`p-3.5 border-r border-slate-200/60 dark:border-slate-800/60 last:border-r-0 transition-colors ${
+                        className={`p-3.5 border-r border-slate-200/60 dark:border-slate-800/60 last:border-r-0 ${rowBorderBottom} transition-colors ${
                           isOver
                             ? isFull || isRoleMismatch
                               ? 'bg-rose-50/60 dark:bg-rose-950/25 ring-2 ring-inset ring-rose-400/50'
@@ -936,8 +944,12 @@ export function CatMappingKanbanBoard({
           <div className="w-full max-w-lg rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl overflow-hidden">
             <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3">
               <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  Tambah {pickerCell.role} — {pickerCell.tilok.nama}
+                <h3 className="text-base font-bold text-slate-900 dark:text-white leading-snug">
+                  Tambah {pickerCell.role}
+                  <br />
+                  <span className="text-sm font-semibold text-[#175CD3] dark:text-blue-400">
+                    {pickerCell.tilok.nama}
+                  </span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-1">
                   Menampilkan petugas jabatan <span className="font-semibold text-slate-700 dark:text-slate-200">{pickerCell.role}</span>. Jadwal otomatis mengikuti tilok, atau sesuaikan tanggal di bawah.
@@ -977,8 +989,8 @@ export function CatMappingKanbanBoard({
               </div>
             </div>
 
-            <div className="px-5 py-3 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row gap-2.5">
-              <div className="relative flex-1">
+            <div className="px-5 py-3 border-b border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div className="relative sm:col-span-5">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
@@ -988,14 +1000,25 @@ export function CatMappingKanbanBoard({
                   className="w-full h-9 pl-9 pr-3 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs focus:outline-none focus:border-[#175CD3]"
                 />
               </div>
-              <div className="w-full sm:w-56">
+              <div className="sm:col-span-4">
                 <SearchableSelect
                   compact
                   isClearable={false}
-                  options={TIM_KERJA_OPTIONS}
+                  options={timKerjaOptions}
                   value={pickerTimKerja}
                   onChange={(val) => setPickerTimKerja(String(val || 'Semua Tim Kerja'))}
                   placeholder="Pilih Tim Kerja..."
+                />
+              </div>
+              <div className="sm:col-span-3">
+                <SearchableSelect
+                  compact
+                  isClearable={false}
+                  isDisabled
+                  options={['Koordinator', 'IT', 'Pengawas']}
+                  value={pickerCell.role}
+                  onChange={() => {}}
+                  placeholder="Jabatan..."
                 />
               </div>
             </div>
