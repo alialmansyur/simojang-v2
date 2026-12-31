@@ -289,38 +289,6 @@ export function CatMappingKanbanBoard({
     })
   }, [allUnits, getUnitAssignments, pegawaiMap, boardSearch, quotaFilter])
 
-  const readinessSummary = useMemo(() => {
-    let totalTarget = 0
-    let totalFilled = 0
-    let fullUnits = 0
-    const missingByRole = { Koordinator: 0, IT: 0, Pengawas: 0 }
-
-    allUnits.forEach((unit) => {
-      const quotas = calcTilokQuotas(unit.tilok.kapasitas_pc)
-      const unitAssigns = getUnitAssignments(unit)
-      const unitTarget = quotas.total()
-      totalTarget += unitTarget
-      totalFilled += unitAssigns.length
-      if (unitAssigns.length >= unitTarget && unitTarget > 0) {
-        fullUnits += 1
-      }
-      ROLE_LIST.forEach((r) => {
-        const have = unitAssigns.filter((a) => a.role === r).length
-        missingByRole[r] += Math.max(0, (quotas[r] || 0) - have)
-      })
-    })
-
-    const pct = totalTarget > 0 ? Math.min(100, Math.round((totalFilled / totalTarget) * 100)) : 0
-    return {
-      totalTarget,
-      totalFilled,
-      totalUnits: allUnits.length,
-      fullUnits,
-      pct,
-      missingByRole,
-    }
-  }, [allUnits, getUnitAssignments])
-
   const handleDragStart = (e, assignId) => {
     setDraggedAssignId(assignId)
     e.dataTransfer.setData('text/plain', assignId)
@@ -565,61 +533,6 @@ export function CatMappingKanbanBoard({
         </div>
       </div>
 
-      {/* Readiness Summary Strip */}
-      {readinessSummary.totalUnits > 0 && (
-        <div className="rounded-2xl border border-slate-200/70 dark:border-slate-800/80 bg-white dark:bg-slate-900 px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-2xs">
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="flex items-center gap-3">
-              <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                Terpetakan
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-extrabold text-slate-900 dark:text-white tabular-nums">
-                  {readinessSummary.totalFilled}
-                  <span className="text-slate-400 dark:text-slate-500 font-semibold">
-                    {' '}
-                    / {readinessSummary.totalTarget}
-                  </span>
-                </span>
-                <div className="w-24 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all duration-300 ${
-                      readinessSummary.pct === 100 ? 'bg-emerald-500' : 'bg-[#175CD3]'
-                    }`}
-                    style={{ width: `${readinessSummary.pct}%` }}
-                  />
-                </div>
-                <span className="text-xs font-bold text-[#175CD3] dark:text-blue-400 tabular-nums">
-                  {readinessSummary.pct}%
-                </span>
-              </div>
-            </div>
-
-            <div className="h-4 w-px bg-slate-200 dark:bg-slate-800 hidden sm:block" />
-
-            <div className="flex items-center gap-2 text-xs">
-              <span className="font-semibold text-slate-500 dark:text-slate-400">Tilok Lengkap</span>
-              <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-bold tabular-nums">
-                {readinessSummary.fullUnits} / {readinessSummary.totalUnits}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="font-semibold text-slate-500 dark:text-slate-400">Sisa Kebutuhan:</span>
-            <span className="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 font-bold tabular-nums">
-              {readinessSummary.missingByRole.Koordinator} Koor
-            </span>
-            <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/40 text-[#175CD3] dark:text-blue-300 font-bold tabular-nums">
-              {readinessSummary.missingByRole.IT} IT
-            </span>
-            <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-bold tabular-nums">
-              {readinessSummary.missingByRole.Pengawas} Pengawas
-            </span>
-          </div>
-        </div>
-      )}
-
       {/* Kanban Matrix Table */}
       <div data-tour="tour-kanban-matrix" className="rounded-2xl border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 shadow-2xs overflow-hidden">
         <div
@@ -648,8 +561,6 @@ export function CatMappingKanbanBoard({
                     const totalFilled = getUnitAssignments(unit).length
                     const isTilokFull = totalFilled >= totalTarget
 
-                    const pctTilok =
-                      totalTarget > 0 ? Math.min(100, Math.round((totalFilled / totalTarget) * 100)) : 0
                     const isLuarKota = tilok.lokasi_kategori === 'Luar Kota'
 
                     return (
@@ -767,26 +678,11 @@ export function CatMappingKanbanBoard({
                           <span className="text-slate-500 dark:text-slate-400">
                             {tilok.kapasitas_pc} PC • {formatRange(unit.startDate, unit.endDate)}
                           </span>
-                        </div>
-
-                        <div className="mt-2.5 flex items-center gap-2">
-                          <div className="flex-1 h-1.5 rounded-full bg-slate-200/80 dark:bg-slate-700/80 overflow-hidden">
-                            <div
-                              className={`h-full rounded-full transition-all duration-300 ${
-                                isTilokFull ? 'bg-emerald-500' : 'bg-[#175CD3]'
-                              }`}
-                              style={{ width: `${pctTilok}%` }}
-                            />
-                          </div>
-                          <span
-                            className={`text-xs font-bold tabular-nums ${
-                              isTilokFull
-                                ? 'text-emerald-600 dark:text-emerald-400'
-                                : 'text-slate-500 dark:text-slate-400'
-                            }`}
-                          >
-                            {totalFilled}/{totalTarget}
-                          </span>
+                          {isTilokFull && (
+                            <span className="text-emerald-600 dark:text-emerald-400 font-bold">
+                              • Lengkap
+                            </span>
+                          )}
                         </div>
                       </th>
                     )
