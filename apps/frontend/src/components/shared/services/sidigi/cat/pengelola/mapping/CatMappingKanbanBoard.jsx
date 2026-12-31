@@ -19,6 +19,34 @@ import {
   TIM_KERJA_OPTIONS,
 } from './mappingMockData'
 
+const ROLE_ACCENT = {
+  Koordinator: {
+    borderLeft: 'border-l-[3px] border-l-indigo-500 dark:border-l-indigo-400',
+    dot: 'bg-indigo-500',
+    pill: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300',
+    avatar: 'bg-indigo-600',
+  },
+  IT: {
+    borderLeft: 'border-l-[3px] border-l-[#175CD3] dark:border-l-blue-400',
+    dot: 'bg-[#175CD3]',
+    pill: 'bg-blue-50 text-[#175CD3] dark:bg-blue-950/50 dark:text-blue-300',
+    avatar: 'bg-[#175CD3]',
+  },
+  Pengawas: {
+    borderLeft: 'border-l-[3px] border-l-emerald-500 dark:border-l-emerald-400',
+    dot: 'bg-emerald-500',
+    pill: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300',
+    avatar: 'bg-emerald-600',
+  },
+}
+
+function getCardInitials(name = '') {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return '?'
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return `${parts[0][0] || ''}${parts[1][0] || ''}`.toUpperCase()
+}
+
 function formatShortDate(dateStr) {
   if (!dateStr) return ''
   const d = new Date(dateStr)
@@ -260,6 +288,38 @@ export function CatMappingKanbanBoard({
       return true
     })
   }, [allUnits, getUnitAssignments, pegawaiMap, boardSearch, quotaFilter])
+
+  const readinessSummary = useMemo(() => {
+    let totalTarget = 0
+    let totalFilled = 0
+    let fullUnits = 0
+    const missingByRole = { Koordinator: 0, IT: 0, Pengawas: 0 }
+
+    allUnits.forEach((unit) => {
+      const quotas = calcTilokQuotas(unit.tilok.kapasitas_pc)
+      const unitAssigns = getUnitAssignments(unit)
+      const unitTarget = quotas.total()
+      totalTarget += unitTarget
+      totalFilled += unitAssigns.length
+      if (unitAssigns.length >= unitTarget && unitTarget > 0) {
+        fullUnits += 1
+      }
+      ROLE_LIST.forEach((r) => {
+        const have = unitAssigns.filter((a) => a.role === r).length
+        missingByRole[r] += Math.max(0, (quotas[r] || 0) - have)
+      })
+    })
+
+    const pct = totalTarget > 0 ? Math.min(100, Math.round((totalFilled / totalTarget) * 100)) : 0
+    return {
+      totalTarget,
+      totalFilled,
+      totalUnits: allUnits.length,
+      fullUnits,
+      pct,
+      missingByRole,
+    }
+  }, [allUnits, getUnitAssignments])
 
   const handleDragStart = (e, assignId) => {
     setDraggedAssignId(assignId)
@@ -505,6 +565,61 @@ export function CatMappingKanbanBoard({
         </div>
       </div>
 
+      {/* Readiness Summary Strip */}
+      {readinessSummary.totalUnits > 0 && (
+        <div className="rounded-2xl border border-slate-200/70 dark:border-slate-800/80 bg-white dark:bg-slate-900 px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-2xs">
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex items-center gap-3">
+              <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                Terpetakan
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-extrabold text-slate-900 dark:text-white tabular-nums">
+                  {readinessSummary.totalFilled}
+                  <span className="text-slate-400 dark:text-slate-500 font-semibold">
+                    {' '}
+                    / {readinessSummary.totalTarget}
+                  </span>
+                </span>
+                <div className="w-24 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${
+                      readinessSummary.pct === 100 ? 'bg-emerald-500' : 'bg-[#175CD3]'
+                    }`}
+                    style={{ width: `${readinessSummary.pct}%` }}
+                  />
+                </div>
+                <span className="text-xs font-bold text-[#175CD3] dark:text-blue-400 tabular-nums">
+                  {readinessSummary.pct}%
+                </span>
+              </div>
+            </div>
+
+            <div className="h-4 w-px bg-slate-200 dark:bg-slate-800 hidden sm:block" />
+
+            <div className="flex items-center gap-2 text-xs">
+              <span className="font-semibold text-slate-500 dark:text-slate-400">Tilok Lengkap</span>
+              <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-bold tabular-nums">
+                {readinessSummary.fullUnits} / {readinessSummary.totalUnits}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-semibold text-slate-500 dark:text-slate-400">Sisa Kebutuhan:</span>
+            <span className="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 font-bold tabular-nums">
+              {readinessSummary.missingByRole.Koordinator} Koor
+            </span>
+            <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/40 text-[#175CD3] dark:text-blue-300 font-bold tabular-nums">
+              {readinessSummary.missingByRole.IT} IT
+            </span>
+            <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-bold tabular-nums">
+              {readinessSummary.missingByRole.Pengawas} Pengawas
+            </span>
+          </div>
+        </div>
+      )}
+
       {/* Kanban Matrix Table */}
       <div data-tour="tour-kanban-matrix" className="rounded-2xl border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 shadow-2xs overflow-hidden">
         <div
@@ -533,14 +648,27 @@ export function CatMappingKanbanBoard({
                     const totalFilled = getUnitAssignments(unit).length
                     const isTilokFull = totalFilled >= totalTarget
 
+                    const pctTilok =
+                      totalTarget > 0 ? Math.min(100, Math.round((totalFilled / totalTarget) * 100)) : 0
+                    const isLuarKota = tilok.lokasi_kategori === 'Luar Kota'
+
                     return (
                       <th
                         key={unit.unitId}
-                        className="group/th min-w-[270px] w-[270px] py-3.5 px-4 align-top border-r border-slate-200/60 dark:border-slate-800/60 last:border-r-0"
+                        className={`group/th min-w-[276px] w-[276px] py-3.5 px-4 align-top border-r border-slate-200/60 dark:border-slate-800/60 last:border-r-0 border-t-[3px] ${
+                          isTilokFull
+                            ? 'border-t-emerald-500'
+                            : totalFilled > 0
+                              ? 'border-t-[#175CD3]'
+                              : 'border-t-slate-300 dark:border-t-slate-700'
+                        }`}
                       >
-                        <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-start justify-between gap-2 min-h-[40px]">
                           <div className="min-w-0">
-                            <div className="text-[13px] font-semibold text-slate-900 dark:text-white leading-snug">
+                            <div
+                              className="text-sm font-bold text-slate-900 dark:text-white leading-snug line-clamp-2"
+                              title={unit.title}
+                            >
                               {unit.title}
                             </div>
                             {unit.subtitle && (
@@ -621,20 +749,44 @@ export function CatMappingKanbanBoard({
                           </div>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-1.5 mt-1.5 text-xs font-semibold">
+                        <div className="flex flex-wrap items-center gap-1.5 mt-2 text-xs font-semibold">
                           {(mode === 'PER_SESI_INSTANSI' || unit.hasMultiTeams) && (
                             <span className="px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/50 text-[#175CD3] dark:text-blue-300 font-bold">
                               {unit.timLabel}
                             </span>
                           )}
+                          <span
+                            className={`px-2 py-0.5 rounded-md text-xs font-semibold ${
+                              isLuarKota
+                                ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
+                                : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                            }`}
+                          >
+                            {isLuarKota ? 'Luar Kota' : 'Dalam Kota'}
+                          </span>
                           <span className="text-slate-500 dark:text-slate-400">
                             {tilok.kapasitas_pc} PC • {formatRange(unit.startDate, unit.endDate)}
                           </span>
-                          {isTilokFull && (
-                            <span className="text-emerald-600 dark:text-emerald-400 font-bold">
-                              • Lengkap
-                            </span>
-                          )}
+                        </div>
+
+                        <div className="mt-2.5 flex items-center gap-2">
+                          <div className="flex-1 h-1.5 rounded-full bg-slate-200/80 dark:bg-slate-700/80 overflow-hidden">
+                            <div
+                              className={`h-full rounded-full transition-all duration-300 ${
+                                isTilokFull ? 'bg-emerald-500' : 'bg-[#175CD3]'
+                              }`}
+                              style={{ width: `${pctTilok}%` }}
+                            />
+                          </div>
+                          <span
+                            className={`text-xs font-bold tabular-nums ${
+                              isTilokFull
+                                ? 'text-emerald-600 dark:text-emerald-400'
+                                : 'text-slate-500 dark:text-slate-400'
+                            }`}
+                          >
+                            {totalFilled}/{totalTarget}
+                          </span>
                         </div>
                       </th>
                     )
@@ -644,13 +796,20 @@ export function CatMappingKanbanBoard({
             </thead>
 
             <tbody className="divide-y divide-slate-200/60 dark:divide-slate-800/60">
-              {ROLE_LIST.map((role) => (
+              {ROLE_LIST.map((role) => {
+                const roleAccent = ROLE_ACCENT[role] || ROLE_ACCENT.Pengawas
+                return (
                 <tr key={role} className="align-top">
-                  <td className="sticky left-0 z-10 bg-white dark:bg-slate-900 py-4 px-5 border-r border-slate-200/60 dark:border-slate-800/60">
-                    <div className="text-sm font-bold text-slate-900 dark:text-white">
-                      {role}
+                  <td
+                    className={`sticky left-0 z-10 bg-white dark:bg-slate-900 py-4 px-5 border-r border-slate-200/60 dark:border-slate-800/60 ${roleAccent.borderLeft}`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className={`w-2 h-2 rounded-full shrink-0 ${roleAccent.dot}`} />
+                      <span className="text-sm font-bold text-slate-900 dark:text-white">
+                        {role}
+                      </span>
                     </div>
-                    <div className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-1">
+                    <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1 pl-4">
                       {role === 'Koordinator' && 'Maks. 1 / Tilok'}
                       {role === 'IT' && 'Rasio 1 : 50 PC'}
                       {role === 'Pengawas' && 'Rasio 1 : 25 PC'}
@@ -687,13 +846,15 @@ export function CatMappingKanbanBoard({
                       >
                         <div className="flex items-center justify-between gap-2 mb-2.5">
                           <span
-                            className={`text-xs font-semibold ${
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold tabular-nums ${
                               isFull
-                                ? 'text-emerald-700 dark:text-emerald-400'
-                                : 'text-slate-500 dark:text-slate-400'
+                                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                                : cellAssignments.length > 0
+                                  ? roleAccent.pill
+                                  : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
                             }`}
                           >
-                            Kuota {target}
+                            {cellAssignments.length} / {target}
                           </span>
 
                           {isFull ? (
@@ -704,7 +865,7 @@ export function CatMappingKanbanBoard({
                             <button
                               type="button"
                               onClick={() => openPickerModal(role, unit)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-[#175CD3] hover:bg-blue-50/80 dark:text-blue-400 dark:hover:bg-blue-950/40 transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50/70 hover:bg-blue-100/80 dark:bg-blue-950/30 dark:hover:bg-blue-950/60 text-xs font-bold text-[#175CD3] dark:text-blue-400 transition-colors cursor-pointer"
                             >
                               <Plus className="w-3.5 h-3.5" />
                               <span>Tambah</span>
@@ -712,7 +873,16 @@ export function CatMappingKanbanBoard({
                           )}
                         </div>
 
-                        <div className="space-y-2 min-h-[48px]">
+                        <div className="space-y-2 min-h-[60px]">
+                          {cellAssignments.length === 0 && (
+                            <button
+                              type="button"
+                              onClick={() => openPickerModal(role, unit)}
+                              className="w-full py-3.5 px-3 rounded-xl border border-dashed border-slate-200 dark:border-slate-700/80 hover:border-[#175CD3]/50 hover:bg-blue-50/30 dark:hover:bg-blue-950/20 text-xs font-medium text-slate-400 dark:text-slate-500 hover:text-[#175CD3] dark:hover:text-blue-400 transition-all text-center cursor-pointer"
+                            >
+                              + Pilih atau tarik {role}
+                            </button>
+                          )}
                           {cellAssignments.map((assignItem) => {
                             const peg = pegawaiMap.get(assignItem.nip)
                             if (!peg) return null
@@ -737,21 +907,28 @@ export function CatMappingKanbanBoard({
                                     ? 'border-rose-200 bg-rose-50/50 dark:border-rose-800/70 dark:bg-rose-950/20'
                                     : isHighlighted
                                       ? 'border-[#175CD3] bg-blue-50/50 dark:bg-blue-950/30 ring-1 ring-[#175CD3]/30'
-                                      : 'border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-800/40 hover:border-[#175CD3]/40 shadow-2xs'
+                                      : 'border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-800/50 hover:border-[#175CD3]/40 hover:shadow-sm shadow-2xs'
                                 }`}
                               >
                                 <div className="flex items-start justify-between gap-2">
                                   <button
                                     type="button"
                                     onClick={() => openScheduleEditor(assignItem, peg, tilok)}
-                                    className="text-left min-w-0 flex-1 cursor-pointer group/name"
+                                    className="text-left min-w-0 flex-1 flex items-start gap-2.5 cursor-pointer group/name"
                                     title="Klik untuk ubah jadwal tugas"
                                   >
-                                    <div className="text-[13px] font-bold text-slate-900 dark:text-white group-hover/name:text-[#175CD3] dark:group-hover/name:text-blue-400 truncate whitespace-nowrap leading-snug">
-                                      {peg.nama}
-                                    </div>
-                                    <div className="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-0.5 whitespace-nowrap tabular-nums">
-                                      NIP. {peg.nip}
+                                    <span
+                                      className={`w-7 h-7 rounded-full ${roleAccent.avatar} text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5`}
+                                    >
+                                      {getCardInitials(peg.nama)}
+                                    </span>
+                                    <div className="min-w-0 flex-1">
+                                      <div className="text-[13px] font-bold text-slate-900 dark:text-white group-hover/name:text-[#175CD3] dark:group-hover/name:text-blue-400 truncate whitespace-nowrap leading-snug">
+                                        {peg.nama}
+                                      </div>
+                                      <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate whitespace-nowrap tabular-nums">
+                                        {peg.domisili_kota || peg.tim_kerja || `NIP. ${peg.nip}`}
+                                      </div>
                                     </div>
                                   </button>
 
@@ -809,7 +986,8 @@ export function CatMappingKanbanBoard({
                     )
                   })}
                 </tr>
-              ))}
+                )
+              })}
             </tbody>
           </table>
         </div>

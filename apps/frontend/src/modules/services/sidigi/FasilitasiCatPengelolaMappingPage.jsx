@@ -651,96 +651,94 @@ export default function FasilitasiCatPengelolaMappingPage() {
   }
 
   return (
-    <div className="h-[100dvh] overflow-y-auto clean-scrollbar bg-[#F7F9FC] dark:bg-[#0B111E] px-4 sm:px-6 lg:px-8 py-5 space-y-5">
-      {/* Row 1: Top Context Bar (Responsive Mobile/Tablet/Desktop) */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div
-          data-tour="tour-event-select"
-          className="flex items-center gap-2.5 text-sm font-semibold text-slate-600 dark:text-slate-300 px-1 sm:px-1.5 py-1 rounded-lg w-full lg:w-auto min-w-0"
-        >
-          <span className="shrink-0">Kegiatan</span>
-          <div className="flex-1 min-w-0 sm:flex-none sm:w-72">
-            <SearchableSelect
-              compact
-              isClearable={false}
-              options={events.map((e) => ({ value: e.id, label: e.label }))}
-              value={selectedSeleksiId}
-              onChange={(val) => setSelectedSeleksiId(val ? Number(val) : null)}
-              placeholder={isLoadingData ? 'Memuat...' : 'Pilih Kegiatan...'}
-            />
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 flex-wrap w-full lg:w-auto">
-          {mutationLogs.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setShowMutationLog(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer"
-            >
-              <History className="w-4 h-4 text-[#175CD3]" />
-              <span>Riwayat Mutasi</span>
-              <span className="px-1.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-[#175CD3] dark:text-blue-300 text-xs font-bold tabular-nums">
-                {mutationLogs.length}
-              </span>
-            </button>
-          )}
-          {assignments.length > 0 && incompleteTiloks.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setShowGapModal(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-amber-300/70 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer"
-              title="Lihat daftar lokasi yang kuota petugasnya belum lengkap"
-            >
-              <AlertCircle className="w-4 h-4" />
-              <span>{incompleteTiloks.length} Lokasi Belum Lengkap</span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            data-tour="tour-btn-export"
-            onClick={handleExportExcel}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer"
-          >
-            <Download className="w-4 h-4 text-emerald-600" />
-            <span>Unduh Excel</span>
-          </button>
-
-          <button
-            type="button"
-            data-tour="tour-btn-sync"
-            onClick={handleSyncToTimCat}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer"
-          >
-            <RefreshCw className="w-4 h-4 text-[#175CD3]" />
-            <span>Sinkron ke Tim CAT</span>
-          </button>
-
-          <button
-            type="button"
-            data-tour="tour-btn-add-tilok"
-            onClick={() => handleOpenAddTilok('persiapan')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#175CD3] hover:bg-[#1249A8] text-white text-[13px] sm:text-sm font-bold transition-colors cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Tambah Tilok</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Row 2: Title + Event Subtitle + Dynamic User Avatar + Icon Utilities */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight leading-tight">
+    <div className="h-[100dvh] overflow-y-auto clean-scrollbar bg-[#F7F9FC] dark:bg-[#0B111E] px-4 sm:px-6 lg:px-8 py-4 space-y-4">
+      {/* Compact SaaS Top Header: Judul + Pemilih Kegiatan + Utilitas & Aksi Utama */}
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4 min-w-0">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight shrink-0">
             Pemetaan Petugas
           </h1>
-          <div className="text-sm font-semibold text-[#175CD3] dark:text-blue-400 mt-0.5">
-            {selectedEvent}
+
+          <div
+            data-tour="tour-event-select"
+            className="flex items-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-300 min-w-0"
+          >
+            <span className="text-slate-400 dark:text-slate-500 font-medium shrink-0 hidden sm:inline">•</span>
+            <span className="shrink-0 text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              Kegiatan
+            </span>
+            <div className="flex-1 min-w-0 sm:flex-none sm:w-72">
+              <SearchableSelect
+                compact
+                isClearable={false}
+                options={events.map((e) => ({ value: e.id, label: e.label }))}
+                value={selectedSeleksiId}
+                onChange={(val) => setSelectedSeleksiId(val ? Number(val) : null)}
+                placeholder={isLoadingData ? 'Memuat...' : 'Pilih Kegiatan...'}
+              />
+            </div>
           </div>
         </div>
 
-        <div data-tour="tour-utilities" className="flex items-center justify-between sm:justify-end gap-2 p-1 rounded-xl flex-wrap">
+        <div className="flex items-center justify-between xl:justify-end gap-2 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap">
+            {mutationLogs.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowMutationLog(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer"
+              >
+                <History className="w-4 h-4 text-[#175CD3]" />
+                <span>Riwayat Mutasi</span>
+                <span className="px-1.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-[#175CD3] dark:text-blue-300 text-xs font-bold tabular-nums">
+                  {mutationLogs.length}
+                </span>
+              </button>
+            )}
+            {assignments.length > 0 && incompleteTiloks.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowGapModal(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-amber-300/70 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer"
+                title="Lihat daftar lokasi yang kuota petugasnya belum lengkap"
+              >
+                <AlertCircle className="w-4 h-4" />
+                <span>{incompleteTiloks.length} Lokasi Belum Lengkap</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              data-tour="tour-btn-export"
+              onClick={handleExportExcel}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer"
+            >
+              <Download className="w-4 h-4 text-emerald-600" />
+              <span>Unduh Excel</span>
+            </button>
+
+            <button
+              type="button"
+              data-tour="tour-btn-sync"
+              onClick={handleSyncToTimCat}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer"
+            >
+              <RefreshCw className="w-4 h-4 text-[#175CD3]" />
+              <span>Sinkron ke Tim CAT</span>
+            </button>
+
+            <button
+              type="button"
+              data-tour="tour-btn-add-tilok"
+              onClick={() => handleOpenAddTilok('persiapan')}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#175CD3] hover:bg-[#1249A8] text-white text-[13px] sm:text-sm font-bold shadow-xs transition-colors cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Tambah Tilok</span>
+            </button>
+          </div>
+
+          <div data-tour="tour-utilities" className="flex items-center gap-2 pl-1 flex-wrap">
           {/* Real-time Active Users Avatar Stack with Hover Preview & Click Modal */}
           <div className="relative group/presence mr-1">
             <button
@@ -838,6 +836,7 @@ export default function FasilitasiCatPengelolaMappingPage() {
           >
             <LogOut className="w-4 h-4" />
           </button>
+        </div>
         </div>
       </div>
 
