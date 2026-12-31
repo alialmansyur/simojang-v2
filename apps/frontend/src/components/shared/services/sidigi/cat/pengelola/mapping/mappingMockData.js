@@ -4,6 +4,12 @@ export function calcTilokQuotas(kapasitasPc = 50) {
     Koordinator: 1,
     IT: Math.ceil(pc / 50),
     Pengawas: Math.ceil(pc / 25),
+    'Petugas registrasi': null,
+    'Pemeriksa berkas': null,
+    'Petugas body checking': null,
+    'Petugas keamanan internal': null,
+    'Petugas penitipan barang': null,
+    'Petugas kebersihan': null,
     total() {
       return this.Koordinator + this.IT + this.Pengawas
     },
@@ -17,7 +23,17 @@ export const EVENT_CONFIGS = [
   { id: 'Profiling ASN 2026', label: 'Profiling ASN 2026', mode: 'PER_SESI_INSTANSI' },
 ]
 
-export const ROLE_LIST = ['Koordinator', 'IT', 'Pengawas']
+export const ROLE_LIST = [
+  'Koordinator',
+  'IT',
+  'Pengawas',
+  'Petugas registrasi',
+  'Pemeriksa berkas',
+  'Petugas body checking',
+  'Petugas keamanan internal',
+  'Petugas penitipan barang',
+  'Petugas kebersihan',
+]
 
 export const ROLE_META = {
   Koordinator: {
@@ -43,6 +59,54 @@ export const ROLE_META = {
       'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800',
     blockClass: 'bg-emerald-600 text-white border-emerald-700',
     dotClass: 'bg-emerald-600',
+  },
+  'Petugas registrasi': {
+    label: 'Petugas registrasi',
+    short: 'Registrasi',
+    badgeClass:
+      'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800',
+    blockClass: 'bg-sky-600 text-white border-sky-700',
+    dotClass: 'bg-sky-600',
+  },
+  'Pemeriksa berkas': {
+    label: 'Pemeriksa berkas',
+    short: 'Berkas',
+    badgeClass:
+      'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/40 dark:text-violet-300 dark:border-violet-800',
+    blockClass: 'bg-violet-600 text-white border-violet-700',
+    dotClass: 'bg-violet-600',
+  },
+  'Petugas body checking': {
+    label: 'Petugas body checking',
+    short: 'Body Check',
+    badgeClass:
+      'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800',
+    blockClass: 'bg-rose-600 text-white border-rose-700',
+    dotClass: 'bg-rose-600',
+  },
+  'Petugas keamanan internal': {
+    label: 'Petugas keamanan internal',
+    short: 'Keamanan',
+    badgeClass:
+      'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/40 dark:text-orange-300 dark:border-orange-800',
+    blockClass: 'bg-orange-600 text-white border-orange-700',
+    dotClass: 'bg-orange-600',
+  },
+  'Petugas penitipan barang': {
+    label: 'Petugas penitipan barang',
+    short: 'Penitipan',
+    badgeClass:
+      'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/40 dark:text-teal-300 dark:border-teal-800',
+    blockClass: 'bg-teal-600 text-white border-teal-700',
+    dotClass: 'bg-teal-600',
+  },
+  'Petugas kebersihan': {
+    label: 'Petugas kebersihan',
+    short: 'Kebersihan',
+    badgeClass:
+      'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800',
+    blockClass: 'bg-indigo-600 text-white border-indigo-700',
+    dotClass: 'bg-indigo-600',
   },
 }
 

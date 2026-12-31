@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react'
 import { SearchableSelect } from '../../../../../../ui/SearchableSelect'
-import { ROLE_META } from './mappingMockData'
+import { ROLE_LIST, ROLE_META } from './mappingMockData'
 
 const MONTH_OPTIONS = [
   { value: 1, label: 'Januari' },
@@ -24,6 +24,12 @@ const ROLE_AVATAR_TONE = {
   Koordinator: 'bg-amber-500 text-white',
   IT: 'bg-[#175CD3] text-white',
   Pengawas: 'bg-emerald-600 text-white',
+  'Petugas registrasi': 'bg-sky-600 text-white',
+  'Pemeriksa berkas': 'bg-violet-600 text-white',
+  'Petugas body checking': 'bg-rose-600 text-white',
+  'Petugas keamanan internal': 'bg-orange-600 text-white',
+  'Petugas penitipan barang': 'bg-teal-600 text-white',
+  'Petugas kebersihan': 'bg-indigo-600 text-white',
 }
 
 function getCalInitials(name = '') {
@@ -252,9 +258,7 @@ export function CatMappingCalendarMatrix({
               isClearable={false}
               options={[
                 { value: 'ALL', label: 'Semua Jabatan' },
-                { value: 'Koordinator', label: 'Koordinator' },
-                { value: 'IT', label: 'IT' },
-                { value: 'Pengawas', label: 'Pengawas' },
+                ...ROLE_LIST.map((r) => ({ value: r, label: r })),
                 { value: 'NONE', label: 'Belum Diatur' },
               ]}
               value={filterJabatan}

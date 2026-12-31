@@ -893,6 +893,11 @@ class CatTimMappingModel extends Model
             return 'Jadwal tidak ditemukan.';
         }
 
+        if (!in_array($role, ['Koordinator', 'IT', 'Pengawas'], true)) {
+            // Jabatan support bersifat fleksibel / tanpa batas kuota per Tilok
+            return null;
+        }
+
         $pc = max(1, (int) ($jadwal['kapasitas'] ?: 50));
         $maxQuota = match ($role) {
             'Koordinator' => 1,
@@ -1020,7 +1025,18 @@ class CatTimMappingModel extends Model
         $jadwalId = (int) ($data['jadwal_id'] ?? $data['tim_id'] ?? $data['slot_id'] ?? 0);
         $role     = trim((string) ($data['role'] ?? $data['peran'] ?? 'Pengawas'));
 
-        if ($nip === '' || $jadwalId <= 0 || !in_array($role, ['Koordinator', 'IT', 'Pengawas'], true)) {
+        $validRoles = [
+            'Koordinator',
+            'IT',
+            'Pengawas',
+            'Petugas registrasi',
+            'Pemeriksa berkas',
+            'Petugas body checking',
+            'Petugas keamanan internal',
+            'Petugas penitipan barang',
+            'Petugas kebersihan',
+        ];
+        if ($nip === '' || $jadwalId <= 0 || !in_array($role, $validRoles, true)) {
             return ['ok' => false, 'code' => 422, 'message' => 'NIP, jadwal tujuan, dan peran wajib valid.'];
         }
 
@@ -1130,8 +1146,19 @@ class CatTimMappingModel extends Model
             return ['ok' => false, 'code' => 404, 'message' => 'Penugasan tidak ditemukan.'];
         }
 
+        $validRoles = [
+            'Koordinator',
+            'IT',
+            'Pengawas',
+            'Petugas registrasi',
+            'Pemeriksa berkas',
+            'Petugas body checking',
+            'Petugas keamanan internal',
+            'Petugas penitipan barang',
+            'Petugas kebersihan',
+        ];
         $targetJadwalId = $jadwalId > 0 ? $jadwalId : (int) $existing['jadwal_id'];
-        $targetRole     = in_array($role, ['Koordinator', 'IT', 'Pengawas'], true) ? $role : $existing['peran'];
+        $targetRole     = in_array($role, $validRoles, true) ? $role : $existing['peran'];
 
         $petugas        = $this->db->table('cfg_cat_petugas')->where('nip', $existing['nip'])->limit(1)->get()->getRowArray();
         $jabatanPetugas = trim((string) ($petugas['jabatan_final'] ?? ''));
@@ -1465,11 +1492,22 @@ class CatTimMappingModel extends Model
         if (isset($data['status_tugas']) && in_array($data['status_tugas'], ['Hanya Dalam Kota', 'Bisa Luar Kota'], true)) {
             $payload['status_tugas'] = $data['status_tugas'];
         }
+        $validRoles = [
+            'Koordinator',
+            'IT',
+            'Pengawas',
+            'Petugas registrasi',
+            'Pemeriksa berkas',
+            'Petugas body checking',
+            'Petugas keamanan internal',
+            'Petugas penitipan barang',
+            'Petugas kebersihan',
+        ];
         if (array_key_exists('jabatan_final', $data)) {
             $jf = trim((string) ($data['jabatan_final'] ?? ''));
             if ($jf === '') {
                 $payload['jabatan_final'] = null;
-            } elseif (in_array($jf, ['Koordinator', 'IT', 'Pengawas'], true)) {
+            } elseif (in_array($jf, $validRoles, true)) {
                 $payload['jabatan_final'] = $jf;
             }
         }

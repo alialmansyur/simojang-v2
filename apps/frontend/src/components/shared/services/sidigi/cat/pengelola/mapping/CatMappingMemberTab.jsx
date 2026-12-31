@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { DataTable } from '../../../../../../ui/DataTable'
 import { SearchableSelect } from '../../../../../../ui/SearchableSelect'
+import { ROLE_LIST } from './mappingMockData'
 
 const PAGE_SIZE = 10
 
@@ -229,9 +230,7 @@ export function CatMappingMemberTab({
         isClearable={false}
         options={[
           { value: 'ALL', label: 'Semua Jabatan' },
-          { value: 'Koordinator', label: 'Koordinator' },
-          { value: 'IT', label: 'IT' },
-          { value: 'Pengawas', label: 'Pengawas' },
+          ...ROLE_LIST.map((r) => ({ value: r, label: r })),
           { value: 'NONE', label: 'Belum Diatur' },
         ]}
         value={filterJabatan}
@@ -481,7 +480,7 @@ export function CatMappingMemberTab({
                     compact
                     isClearable
                     isDisabled={!canServe}
-                    options={['Koordinator', 'IT', 'Pengawas']}
+                    options={ROLE_LIST}
                     value={peg.jabatan_final || ''}
                     onChange={(val) => {
                       const nextRole = String(val || '')

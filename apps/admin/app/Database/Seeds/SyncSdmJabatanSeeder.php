@@ -61,9 +61,8 @@ class SyncSdmJabatanSeeder extends Seeder
 
         // Jabatan aktual dari sheet SDM (selain Pengawas yang menjadi default)
         $jabatanAktualMap = [
-            // Penanggung Jawab
-            '197005131991031001' => 'Penanggung Jawab',
             // Koordinator
+            '197005131991031001' => 'Koordinator',
             '198511082008011001' => 'Koordinator',
             '197308181998031001' => 'Koordinator',
             '196912172002121001' => 'Koordinator',
@@ -202,6 +201,17 @@ class SyncSdmJabatanSeeder extends Seeder
             }
 
             $jabatanAktual = $jabatanAktualMap[$nip] ?? 'Pengawas';
+            $supportRoles = [
+                'Petugas registrasi',
+                'Pemeriksa berkas',
+                'Petugas body checking',
+                'Petugas keamanan internal',
+                'Petugas penitipan barang',
+                'Petugas kebersihan',
+            ];
+            if (in_array($jabatanAktual, $supportRoles, true)) {
+                $role = $jabatanAktual;
+            }
             $bisaBertugas  = isset($tidakSiapMap[$nip]) ? 'Tidak' : 'Ya';
             $catatan       = $tidakSiapMap[$nip] ?? null;
 

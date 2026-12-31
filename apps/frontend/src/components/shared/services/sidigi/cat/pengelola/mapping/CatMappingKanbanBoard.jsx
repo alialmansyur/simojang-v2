@@ -37,6 +37,42 @@ const ROLE_ACCENT = {
     pill: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300',
     avatar: 'bg-emerald-600',
   },
+  'Petugas registrasi': {
+    borderLeft: 'border-l-[3px] border-l-sky-500 dark:border-l-sky-400',
+    dot: 'bg-sky-500',
+    pill: 'bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300',
+    avatar: 'bg-sky-600',
+  },
+  'Pemeriksa berkas': {
+    borderLeft: 'border-l-[3px] border-l-violet-500 dark:border-l-violet-400',
+    dot: 'bg-violet-500',
+    pill: 'bg-violet-50 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300',
+    avatar: 'bg-violet-600',
+  },
+  'Petugas body checking': {
+    borderLeft: 'border-l-[3px] border-l-rose-500 dark:border-l-rose-400',
+    dot: 'bg-rose-500',
+    pill: 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300',
+    avatar: 'bg-rose-600',
+  },
+  'Petugas keamanan internal': {
+    borderLeft: 'border-l-[3px] border-l-orange-500 dark:border-l-orange-400',
+    dot: 'bg-orange-500',
+    pill: 'bg-orange-50 text-orange-700 dark:bg-orange-950/50 dark:text-orange-300',
+    avatar: 'bg-orange-600',
+  },
+  'Petugas penitipan barang': {
+    borderLeft: 'border-l-[3px] border-l-teal-500 dark:border-l-teal-400',
+    dot: 'bg-teal-500',
+    pill: 'bg-teal-50 text-teal-700 dark:bg-teal-950/50 dark:text-teal-300',
+    avatar: 'bg-teal-600',
+  },
+  'Petugas kebersihan': {
+    borderLeft: 'border-l-[3px] border-l-indigo-500 dark:border-l-indigo-400',
+    dot: 'bg-indigo-500',
+    pill: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300',
+    avatar: 'bg-indigo-600',
+  },
 }
 
 function getCardInitials(name = '') {
@@ -347,7 +383,7 @@ export function CatMappingKanbanBoard({
     const targetLimit = quotas[targetRole]
     const currentCount = getUnitAssignments(unit).filter((a) => a.role === targetRole).length
 
-    if (currentCount >= targetLimit) {
+    if (targetLimit != null && currentCount >= targetLimit) {
       toast.warning(
         `Kuota ${targetRole} di ${unit.title} (${unit.timLabel}) sudah penuh (maks. ${targetLimit} orang).`
       )
@@ -391,7 +427,7 @@ export function CatMappingKanbanBoard({
     const targetLimit = quotas[role]
     const currentCount = getUnitAssignments(unit).filter((a) => a.role === role).length
 
-    if (currentCount >= targetLimit) {
+    if (targetLimit != null && currentCount >= targetLimit) {
       toast.warning(
         `Kuota ${role} di ${unit.title} (${unit.timLabel}) sudah penuh (maks. ${targetLimit} orang).`
       )
@@ -749,6 +785,7 @@ export function CatMappingKanbanBoard({
                       {role === 'Koordinator' && 'Maks. 1 / Tilok'}
                       {role === 'IT' && 'Rasio 1 : 50 PC'}
                       {role === 'Pengawas' && 'Rasio 1 : 25 PC'}
+                      {!['Koordinator', 'IT', 'Pengawas'].includes(role) && 'Fleksibel / Tilok'}
                     </div>
                   </td>
 
@@ -759,7 +796,8 @@ export function CatMappingKanbanBoard({
                     const cellAssignments = getUnitAssignments(unit).filter((a) => a.role === role)
                     const cellKey = `${role}::${unit.unitId}`
                     const isOver = dragOverCell === cellKey
-                    const isFull = cellAssignments.length >= target
+                    const isFlexible = target == null
+                    const isFull = !isFlexible && cellAssignments.length >= target
                     const isRoleMismatch = Boolean(draggedLockedRole && draggedLockedRole !== role)
 
                     return (
@@ -794,7 +832,7 @@ export function CatMappingKanbanBoard({
                                   : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
                             }`}
                           >
-                            {cellAssignments.length} / {target}
+                            {isFlexible ? `${cellAssignments.length} Petugas` : `${cellAssignments.length} / ${target}`}
                           </span>
 
                           {isFull ? (
