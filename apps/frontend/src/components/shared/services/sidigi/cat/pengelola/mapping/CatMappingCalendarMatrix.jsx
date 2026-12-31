@@ -211,7 +211,7 @@ export function CatMappingCalendarMatrix({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari nama atau NIP..."
-              className="w-full h-10 pl-10 pr-8 rounded-xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs sm:text-[13px] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-[#175CD3]"
+              className="w-full h-10 pl-10 pr-8 rounded-xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 text-[13px] sm:text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-[#175CD3]"
             />
             {search && (
               <button
@@ -272,7 +272,7 @@ export function CatMappingCalendarMatrix({
                 placeholder="Pilih bulan"
               />
             </div>
-            <span className="text-xs sm:text-[13px] font-bold text-slate-500 pr-1.5 tabular-nums">
+            <span className="text-[13px] sm:text-sm font-bold text-slate-500 pr-1.5 tabular-nums">
               {selectedYear}
             </span>
             <button
@@ -311,7 +311,7 @@ export function CatMappingCalendarMatrix({
                     {dh.isToday && (
                       <span className="absolute top-0 left-0 right-0 h-0.5 bg-[#175CD3]" />
                     )}
-                    <div className="text-[11px] font-bold opacity-85">{dh.dayName}</div>
+                    <div className="text-xs font-bold opacity-85">{dh.dayName}</div>
                     <div className="text-xs font-extrabold mt-0.5">{dh.day}</div>
                   </th>
                 ))}
@@ -321,7 +321,7 @@ export function CatMappingCalendarMatrix({
             <tbody className="divide-y divide-slate-200/60 dark:divide-slate-800/60">
               {filteredRows.length === 0 ? (
                 <tr>
-                  <td colSpan={daysInMonth + 1} className="py-12 text-center text-xs sm:text-[13px] text-slate-500">
+                  <td colSpan={daysInMonth + 1} className="py-12 text-center text-[13px] sm:text-sm text-slate-500">
                     Belum ada data pegawai terverifikasi yang sesuai filter.
                   </td>
                 </tr>

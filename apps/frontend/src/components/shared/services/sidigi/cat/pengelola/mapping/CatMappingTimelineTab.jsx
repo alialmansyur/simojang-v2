@@ -125,7 +125,7 @@ export function CatMappingTimelineTab({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari nama tilok..."
-              className="w-full h-10 pl-10 pr-8 rounded-xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs sm:text-[13px] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-[#175CD3]"
+              className="w-full h-10 pl-10 pr-8 rounded-xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 text-[13px] sm:text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-[#175CD3]"
             />
             {search && (
               <button
@@ -179,7 +179,7 @@ export function CatMappingTimelineTab({
                 placeholder="Pilih bulan"
               />
             </div>
-            <span className="text-xs sm:text-[13px] font-bold text-slate-500 pr-1.5 tabular-nums">
+            <span className="text-[13px] sm:text-sm font-bold text-slate-500 pr-1.5 tabular-nums">
               {selectedYear}
             </span>
             <button
@@ -217,7 +217,7 @@ export function CatMappingTimelineTab({
                     {dh.isToday && (
                       <span className="absolute top-0 left-0 right-0 h-0.5 bg-[#175CD3]" />
                     )}
-                    <div className="text-[11px] font-bold opacity-85">{dh.dayName}</div>
+                    <div className="text-xs font-bold opacity-85">{dh.dayName}</div>
                     <div className="text-xs font-extrabold mt-0.5">{dh.day}</div>
                   </th>
                 ))}
@@ -227,7 +227,7 @@ export function CatMappingTimelineTab({
             <tbody className="divide-y divide-slate-200/60 dark:divide-slate-800/60">
               {filteredTiloks.length === 0 ? (
                 <tr>
-                  <td colSpan={daysInMonth + 1} className="py-12 text-center text-xs sm:text-[13px] text-slate-500">
+                  <td colSpan={daysInMonth + 1} className="py-12 text-center text-[13px] sm:text-sm text-slate-500">
                     Tidak ada titik lokasi yang sesuai filter.
                   </td>
                 </tr>
@@ -258,7 +258,7 @@ export function CatMappingTimelineTab({
                             >
                               {tilok.nama}
                             </button>
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold shrink-0">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold shrink-0">
                               {tilok.kapasitas_pc} PC
                             </span>
                           </div>
@@ -282,7 +282,7 @@ export function CatMappingTimelineTab({
                                     <div
                                       key={sl.id}
                                       title={`Sesi ${sl.sesi} (${sl.jam_mulai}-${sl.jam_selesai}) • ${sl.instansi_nama}`}
-                                      className="px-1.5 py-0.5 rounded bg-[#175CD3] text-white text-[10px] font-bold truncate"
+                                      className="px-1.5 py-0.5 rounded bg-[#175CD3] text-white text-xs font-bold truncate"
                                     >
                                       S{sl.sesi}: {sl.instansi_nama.replace('Pemerintah ', '')}
                                     </div>
@@ -364,7 +364,7 @@ export function CatMappingTimelineTab({
                               >
                                 {tilok.nama}
                               </button>
-                              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold shrink-0">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold shrink-0">
                                 {tilok.kapasitas_pc} PC
                               </span>
                             </div>
@@ -407,7 +407,7 @@ export function CatMappingTimelineTab({
                                     ? `${tilok.nama} • ${team.tim_label}`
                                     : tilok.nama}
                                 </span>
-                                <span className="text-[11px] font-bold opacity-90 shrink-0 tabular-nums">
+                                <span className="text-xs font-bold opacity-90 shrink-0 tabular-nums">
                                   {cell.colSpan}h
                                 </span>
                               </button>

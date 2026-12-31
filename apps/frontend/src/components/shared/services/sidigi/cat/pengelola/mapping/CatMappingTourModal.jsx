@@ -204,7 +204,7 @@ export function CatMappingTourModal({ isOpen, onClose, onSwitchTab }) {
               <HelpCircle className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-[11px] font-semibold text-[#175CD3] dark:text-blue-400">
+              <div className="text-xs font-semibold text-[#175CD3] dark:text-blue-400">
                 Panduan ({stepIndex + 1} dari {TOUR_STEPS.length})
               </div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
@@ -226,7 +226,7 @@ export function CatMappingTourModal({ isOpen, onClose, onSwitchTab }) {
         </div>
 
         <div className="p-4 space-y-3">
-          <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
+          <p className="text-[13px] sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
             {current.description}
           </p>
 

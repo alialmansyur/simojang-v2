@@ -110,7 +110,7 @@ export function CatMappingVotingVerifyTab({
         <div className="overflow-x-auto clean-scrollbar">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200/60 dark:border-slate-800/60 text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[11px]">
+              <tr className="bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200/60 dark:border-slate-800/60 text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-xs">
                 <th className="py-3.5 px-4 sm:px-5">PEGAWAI & NIP</th>
                 <th className="py-3.5 px-4 sm:px-5">TIM KERJA & DOMISILI</th>
                 <th className="py-3.5 px-4 sm:px-5">KETERSEDIAAN</th>
@@ -140,7 +140,7 @@ export function CatMappingVotingVerifyTab({
                           >
                             {peg.nama}
                           </div>
-                          <div className="text-[11px] text-slate-400 mt-0.5 tabular-nums">
+                          <div className="text-xs text-slate-400 mt-0.5 tabular-nums">
                             NIP. {peg.nip}
                           </div>
                         </div>
@@ -153,7 +153,7 @@ export function CatMappingVotingVerifyTab({
                         <Building2 className="w-3 h-3 text-slate-400" />
                         <span>{peg.tim_kerja}</span>
                       </div>
-                      <div className="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
+                      <div className="text-xs text-slate-500 mt-1 flex items-center gap-1">
                         <MapPin className="w-3 h-3 text-slate-400" />
                         <span>
                           Kec. {peg.domisili_kecamatan}, {peg.domisili_kota}
@@ -166,7 +166,7 @@ export function CatMappingVotingVerifyTab({
                       {peg.bisa_bertugas === 'Ya' ? (
                         <div className="space-y-1">
                           <span
-                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
                               peg.status_tugas === 'Bisa Luar Kota'
                                 ? 'bg-emerald-50 text-emerald-700 border-emerald-200/60'
                                 : 'bg-amber-50 text-amber-700 border-amber-200/60'
@@ -174,12 +174,12 @@ export function CatMappingVotingVerifyTab({
                           >
                             {peg.status_tugas}
                           </span>
-                          <div className="text-[10px] text-slate-400">
+                          <div className="text-xs text-slate-400">
                             Usulan: {peg.jabatan_usulan || '-'}
                           </div>
                         </div>
                       ) : (
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border bg-rose-50 text-rose-700 border-rose-200/60">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-rose-50 text-rose-700 border-rose-200/60">
                           Tidak Bisa Bertugas
                         </span>
                       )}
@@ -207,19 +207,19 @@ export function CatMappingVotingVerifyTab({
                     {/* Col 5: Status Verifikasi */}
                     <td className="py-3.5 px-4 sm:px-5">
                       {peg.status_verifikasi === 'approved' && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border bg-emerald-50 text-emerald-700 border-emerald-200/60">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-emerald-50 text-emerald-700 border-emerald-200/60">
                           <CheckCircle2 className="w-3 h-3" />
                           Disetujui
                         </span>
                       )}
                       {peg.status_verifikasi === 'pending' && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border bg-amber-50 text-amber-700 border-amber-200/60">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-amber-50 text-amber-700 border-amber-200/60">
                           <Clock className="w-3 h-3" />
                           Menunggu
                         </span>
                       )}
                       {peg.status_verifikasi === 'rejected' && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border bg-rose-50 text-rose-700 border-rose-200/60">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-rose-50 text-rose-700 border-rose-200/60">
                           <XCircle className="w-3 h-3" />
                           Ditolak
                         </span>
@@ -298,13 +298,13 @@ export function CatMappingVotingVerifyTab({
             <div className="p-4 sm:p-5 space-y-3 text-xs">
               <div className="grid grid-cols-2 gap-2.5">
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
-                  <div className="text-[10px] font-bold uppercase text-slate-400">Domisili</div>
+                  <div className="text-xs font-bold uppercase text-slate-400">Domisili</div>
                   <div className="font-semibold text-slate-800 dark:text-slate-100 mt-0.5">
                     Kec. {detailPegawai.domisili_kecamatan}, {detailPegawai.domisili_kota}
                   </div>
                 </div>
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
-                  <div className="text-[10px] font-bold uppercase text-slate-400">Status Tugas</div>
+                  <div className="text-xs font-bold uppercase text-slate-400">Status Tugas</div>
                   <div className="font-semibold text-slate-800 dark:text-slate-100 mt-0.5">
                     {detailPegawai.bisa_bertugas === 'Ya'
                       ? detailPegawai.status_tugas
@@ -314,7 +314,7 @@ export function CatMappingVotingVerifyTab({
               </div>
 
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
-                <div className="text-[10px] font-bold uppercase text-slate-400">Catatan Tambahan</div>
+                <div className="text-xs font-bold uppercase text-slate-400">Catatan Tambahan</div>
                 <p className="text-slate-700 dark:text-slate-200 mt-1 leading-relaxed">
                   {detailPegawai.catatan || 'Tidak ada catatan tambahan.'}
                 </p>

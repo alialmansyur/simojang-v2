@@ -617,7 +617,7 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
                 setPage(1)
               }}
               placeholder="Cari cepat..."
-              className="w-full h-[38px] pl-10 pr-8 rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-white dark:bg-slate-900 text-xs sm:text-[13px] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-[#175CD3]"
+              className="w-full h-[38px] pl-10 pr-8 rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-white dark:bg-slate-900 text-[13px] sm:text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-[#175CD3]"
             />
             {search && (
               <button
@@ -649,7 +649,7 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
           type="button"
           onClick={handleExport}
           disabled={filteredSessions.length === 0}
-          className="inline-flex items-center gap-2 h-[38px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-[13px] font-bold disabled:opacity-50 cursor-pointer self-start xl:self-auto transition-colors"
+          className="inline-flex items-center gap-2 h-[38px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[13px] sm:text-sm font-bold disabled:opacity-50 cursor-pointer self-start xl:self-auto transition-colors"
         >
           <Download className="w-4 h-4" />
           <span>Export Excel</span>
@@ -659,7 +659,7 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
       {/* Compact Summary Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
         <div className="px-4 py-3.5 rounded-2xl border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900">
-          <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
             Total Sesi
           </div>
           <div className="text-xl font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">
@@ -669,10 +669,10 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
 
         <div className="px-4 py-3.5 rounded-2xl border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               Hadir
             </span>
-            <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/50 text-[10px] font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+            <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/50 text-xs font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
               {formatPct(summary.hadir, summary.totalPeserta)}
             </span>
           </div>
@@ -682,7 +682,7 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
         </div>
 
         <div className="px-4 py-3.5 rounded-2xl border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900">
-          <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
             Tidak Hadir
           </div>
           <div className="text-xl font-bold text-rose-600 dark:text-rose-400 mt-0.5 tabular-nums">
@@ -691,7 +691,7 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
         </div>
 
         <div className="px-4 py-3.5 rounded-2xl border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900">
-          <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
             Jadwal Ulang
           </div>
           <div className="text-xl font-bold text-amber-600 dark:text-amber-400 mt-0.5 tabular-nums">
@@ -700,7 +700,7 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
         </div>
 
         <div className="px-4 py-3.5 rounded-2xl border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900">
-          <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
             Total Peserta
           </div>
           <div className="text-xl font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">
@@ -709,7 +709,7 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
         </div>
 
         <div className="px-4 py-3.5 rounded-2xl border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900">
-          <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
             Nilai Min / Max
           </div>
           <div className="text-xl font-bold text-[#175CD3] dark:text-blue-400 mt-0.5 tabular-nums">
@@ -721,7 +721,7 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
       {/* 3 Analytics Charts (tetap tampil walau data kosong/0) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="rounded-2xl border border-slate-200/60 dark:border-slate-800/60 p-4 bg-white dark:bg-slate-900">
-            <h4 className="text-xs sm:text-[13px] font-bold text-slate-800 dark:text-slate-100 mb-2">
+            <h4 className="text-[13px] sm:text-sm font-bold text-slate-800 dark:text-slate-100 mb-2">
               Kehadiran Peserta
             </h4>
             <ReactApexChart
@@ -734,10 +734,10 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
 
           <div className="rounded-2xl border border-slate-200/60 dark:border-slate-800/60 p-4 bg-white dark:bg-slate-900">
             <div className="flex items-center justify-between gap-2 mb-2">
-              <h4 className="text-xs sm:text-[13px] font-bold text-slate-800 dark:text-slate-100">
+              <h4 className="text-[13px] sm:text-sm font-bold text-slate-800 dark:text-slate-100">
                 Nilai Tertinggi &amp; Terendah
               </h4>
-              <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
+              <span className="text-xs font-medium text-slate-400 dark:text-slate-500">
                 7 hari terakhir
               </span>
             </div>
@@ -751,10 +751,10 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
 
           <div className="rounded-2xl border border-slate-200/60 dark:border-slate-800/60 p-4 bg-white dark:bg-slate-900">
             <div className="flex items-center justify-between gap-2 mb-2">
-              <h4 className="text-xs sm:text-[13px] font-bold text-slate-800 dark:text-slate-100">
+              <h4 className="text-[13px] sm:text-sm font-bold text-slate-800 dark:text-slate-100">
                 Tren Kehadiran
               </h4>
-              <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
+              <span className="text-xs font-medium text-slate-400 dark:text-slate-500">
                 7 hari terakhir
               </span>
             </div>
@@ -770,7 +770,7 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
       {/* DataTable */}
       <div className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-          <span className="text-xs sm:text-[13px] font-bold text-slate-800 dark:text-slate-100">
+          <span className="text-[13px] sm:text-sm font-bold text-slate-800 dark:text-slate-100">
             Data Rekapitulasi Sesi
           </span>
         </div>
@@ -781,66 +781,55 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
           onPageChange={setPage}
           minWidth="min-w-[1280px]"
           emptyState={
-            <div className="flex flex-col items-center justify-center py-4 gap-3 max-w-sm mx-auto">
+            <div className="flex flex-col items-center justify-center py-5 gap-3 max-w-sm mx-auto">
               <svg
-                viewBox="0 0 140 88"
-                className="w-32 h-20 overflow-visible"
+                viewBox="0 0 96 96"
+                className="w-20 h-20 overflow-visible"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
                 aria-hidden="true"
               >
-                {/* Soft baseline */}
-                <line x1="16" y1="74" x2="124" y2="74" stroke="#64748B" strokeOpacity="0.28" strokeWidth="1.5" strokeLinecap="round" />
-
-                {/* Animated bars (frameless, no card) */}
-                <rect x="26" y="48" width="12" height="26" rx="4" fill="#175CD3" fillOpacity="0.65">
-                  <animate attributeName="height" values="20;28;20" dur="2.6s" repeatCount="indefinite" />
-                  <animate attributeName="y" values="54;46;54" dur="2.6s" repeatCount="indefinite" />
-                </rect>
-                <rect x="46" y="34" width="12" height="40" rx="4" fill="#3B82F6" fillOpacity="0.85">
-                  <animate attributeName="height" values="34;44;34" dur="2.9s" repeatCount="indefinite" />
-                  <animate attributeName="y" values="40;30;40" dur="2.9s" repeatCount="indefinite" />
-                </rect>
-                <rect x="66" y="22" width="12" height="52" rx="4" fill="#10B981" fillOpacity="0.85">
-                  <animate attributeName="height" values="44;54;44" dur="2.4s" repeatCount="indefinite" />
-                  <animate attributeName="y" values="30;20;30" dur="2.4s" repeatCount="indefinite" />
-                </rect>
-                <rect x="86" y="38" width="12" height="36" rx="4" fill="#F59E0B" fillOpacity="0.8">
-                  <animate attributeName="height" values="30;40;30" dur="3.1s" repeatCount="indefinite" />
-                  <animate attributeName="y" values="44;34;44" dur="3.1s" repeatCount="indefinite" />
-                </rect>
-                <rect x="106" y="54" width="12" height="20" rx="4" fill="#38BDF8" fillOpacity="0.7">
-                  <animate attributeName="height" values="16;24;16" dur="2.7s" repeatCount="indefinite" />
-                  <animate attributeName="y" values="58;50;58" dur="2.7s" repeatCount="indefinite" />
-                </rect>
-
-                {/* Animated trend line */}
-                <path
-                  d="M32 36L52 24L72 13L92 26L112 40"
-                  stroke="#38BDF8"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeDasharray="130"
-                  strokeDashoffset="0"
-                >
-                  <animate attributeName="stroke-dashoffset" values="130;0;0" dur="2.8s" repeatCount="indefinite" />
-                </path>
-
-                {/* Floating nodes */}
-                <circle cx="72" cy="13" r="4" fill="#10B981">
-                  <animate attributeName="r" values="3.5;5;3.5" dur="2s" repeatCount="indefinite" />
-                </circle>
-                <circle cx="72" cy="13" r="8" fill="#10B981" fillOpacity="0.18">
-                  <animate attributeName="r" values="5;10;5" dur="2s" repeatCount="indefinite" />
-                  <animate attributeName="fill-opacity" values="0.28;0.04;0.28" dur="2s" repeatCount="indefinite" />
-                </circle>
+                <g>
+                  <animateTransform
+                    attributeName="transform"
+                    type="translate"
+                    values="0 0; 3 -3; 0 0; -2 2; 0 0"
+                    dur="3.6s"
+                    repeatCount="indefinite"
+                  />
+                  <circle
+                    cx="42"
+                    cy="42"
+                    r="22"
+                    stroke="#3B82F6"
+                    strokeOpacity="0.85"
+                    strokeWidth="4.5"
+                    fill="#175CD3"
+                    fillOpacity="0.08"
+                  />
+                  <path
+                    d="M32 34C35 29.5 40 27.5 45 28.5"
+                    stroke="#38BDF8"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeOpacity="0.75"
+                  />
+                  <line
+                    x1="58"
+                    y1="58"
+                    x2="78"
+                    y2="78"
+                    stroke="#175CD3"
+                    strokeWidth="6"
+                    strokeLinecap="round"
+                  />
+                </g>
               </svg>
               <div className="space-y-1 text-center">
-                <div className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                <div className="text-base font-bold text-slate-800 dark:text-slate-100">
                   Belum ada data rekapitulasi
                 </div>
-                <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                <div className="text-sm font-medium text-slate-500 dark:text-slate-400">
                   Tidak ada data rekap yang sesuai filter atau sesi ujian belum diinput.
                 </div>
               </div>

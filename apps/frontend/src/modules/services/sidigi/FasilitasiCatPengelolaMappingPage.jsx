@@ -15,7 +15,6 @@ import {
   LogOut,
   Maximize2,
   Minimize2,
-  FolderKanban,
   Sun,
   Moon,
   HelpCircle,
@@ -133,8 +132,10 @@ export default function FasilitasiCatPengelolaMappingPage() {
   const eventMode = selectedEventObj?.mode || 'PER_TILOK'
   const activeAssignments = assignments
 
-  const loadWorkspaceData = useCallback(async (targetSeleksiId = null) => {
-    setIsLoadingData(true)
+  const loadWorkspaceData = useCallback(async (targetSeleksiId = null, { silent = false } = {}) => {
+    if (!silent) {
+      setIsLoadingData(true)
+    }
     try {
       const bootRes = await catTimMappingApi.getBootstrap(targetSeleksiId)
       const boot = bootRes?.data || {}
@@ -163,7 +164,9 @@ export default function FasilitasiCatPengelolaMappingPage() {
     } catch (err) {
       toast.error(err?.message || 'Gagal memuat data pemetaan dari server.')
     } finally {
-      setIsLoadingData(false)
+      if (!silent) {
+        setIsLoadingData(false)
+      }
     }
   }, [])
 
@@ -349,7 +352,7 @@ export default function FasilitasiCatPengelolaMappingPage() {
       if (peg && targetTilok) {
         toast.success(`${peg.nama} ditambahkan ke ${targetTilok.nama}`)
       }
-      await loadWorkspaceData(selectedSeleksiId)
+      await loadWorkspaceData(selectedSeleksiId, { silent: true })
     } catch (err) {
       toast.error(err?.message || 'Gagal menambahkan petugas.')
     }
@@ -373,7 +376,7 @@ export default function FasilitasiCatPengelolaMappingPage() {
       if (targetTilok) {
         toast.success(`Petugas dipindahkan ke ${targetTilok.nama}`)
       }
-      await loadWorkspaceData(selectedSeleksiId)
+      await loadWorkspaceData(selectedSeleksiId, { silent: true })
     } catch (err) {
       toast.error(err?.message || 'Gagal memindahkan petugas.')
     }
@@ -383,7 +386,7 @@ export default function FasilitasiCatPengelolaMappingPage() {
     try {
       await catTimMappingApi.deleteAssignment(assignId)
       toast.info('Petugas dikeluarkan dari titik lokasi')
-      await loadWorkspaceData(selectedSeleksiId)
+      await loadWorkspaceData(selectedSeleksiId, { silent: true })
     } catch (err) {
       toast.error(err?.message || 'Gagal menghapus penugasan.')
     }
@@ -400,7 +403,7 @@ export default function FasilitasiCatPengelolaMappingPage() {
         toast.warning(res.warning)
       }
       toast.success('Jadwal petugas diperbarui')
-      await loadWorkspaceData(selectedSeleksiId)
+      await loadWorkspaceData(selectedSeleksiId, { silent: true })
     } catch (err) {
       toast.error(err?.message || 'Gagal memperbarui tanggal tugas.')
     }
@@ -417,7 +420,7 @@ export default function FasilitasiCatPengelolaMappingPage() {
       })
       const label = res?.data?.tim_label || customData.tim_label || 'Tim baru'
       toast.success(`${label} ditambahkan ke ${tilok.nama} (kapasitas tetap ${tilok.kapasitas_pc} PC)`)
-      await loadWorkspaceData(selectedSeleksiId)
+      await loadWorkspaceData(selectedSeleksiId, { silent: true })
     } catch (err) {
       toast.error(err?.message || 'Gagal menambahkan tim.')
     }
@@ -427,7 +430,7 @@ export default function FasilitasiCatPengelolaMappingPage() {
     try {
       await catTimMappingApi.updateTeam(updatedTeam)
       toast.success(`${updatedTeam.tim_label} diperbarui`)
-      await loadWorkspaceData(selectedSeleksiId)
+      await loadWorkspaceData(selectedSeleksiId, { silent: true })
     } catch (err) {
       toast.error(err?.message || 'Gagal memperbarui tim.')
     }
@@ -438,7 +441,7 @@ export default function FasilitasiCatPengelolaMappingPage() {
     try {
       await catTimMappingApi.deleteTeam(teamId)
       toast.info(`${target?.tim_label || 'Tim'} dihapus`)
-      await loadWorkspaceData(selectedSeleksiId)
+      await loadWorkspaceData(selectedSeleksiId, { silent: true })
     } catch (err) {
       toast.error(err?.message || 'Gagal menghapus tim.')
     }
@@ -464,7 +467,7 @@ export default function FasilitasiCatPengelolaMappingPage() {
       })
       toast.success('Mutasi petugas berhasil disimpan')
       setMutatingAssignment(null)
-      await loadWorkspaceData(selectedSeleksiId)
+      await loadWorkspaceData(selectedSeleksiId, { silent: true })
     } catch (err) {
       toast.error(err?.message || 'Gagal memproses mutasi petugas.')
     }
@@ -474,7 +477,7 @@ export default function FasilitasiCatPengelolaMappingPage() {
     try {
       await catTimMappingApi.updateTilok(updatedTilok)
       toast.success(`Titik lokasi "${updatedTilok.nama}" diperbarui`)
-      await loadWorkspaceData(selectedSeleksiId)
+      await loadWorkspaceData(selectedSeleksiId, { silent: true })
     } catch (err) {
       toast.error(err?.message || 'Gagal memperbarui Tilok.')
     }
@@ -485,7 +488,7 @@ export default function FasilitasiCatPengelolaMappingPage() {
     try {
       await catTimMappingApi.deleteTilok(tilokId)
       toast.info(`Titik lokasi "${target?.nama || ''}" dihapus`)
-      await loadWorkspaceData(selectedSeleksiId)
+      await loadWorkspaceData(selectedSeleksiId, { silent: true })
     } catch (err) {
       toast.error(err?.message || 'Gagal menghapus Tilok.')
     }
@@ -507,7 +510,7 @@ export default function FasilitasiCatPengelolaMappingPage() {
       toast.success(`${target.nama} dipindahkan ke ${labelMap[targetStatus] || targetStatus}`)
     } catch (err) {
       toast.error(err?.message || 'Gagal mengubah status Tilok.')
-      await loadWorkspaceData(selectedSeleksiId)
+      await loadWorkspaceData(selectedSeleksiId, { silent: true })
     }
   }
 
@@ -524,7 +527,7 @@ export default function FasilitasiCatPengelolaMappingPage() {
       toast.success('Data petugas diperbarui')
     } catch (err) {
       toast.error(err?.message || 'Gagal memperbarui data petugas.')
-      await loadWorkspaceData(selectedSeleksiId)
+      await loadWorkspaceData(selectedSeleksiId, { silent: true })
     }
   }
 
@@ -557,7 +560,7 @@ export default function FasilitasiCatPengelolaMappingPage() {
       })
       setShowAddTilok(false)
       toast.success(`Titik lokasi "${newTilok.nama.trim()}" ditambahkan`)
-      await loadWorkspaceData(selectedSeleksiId)
+      await loadWorkspaceData(selectedSeleksiId, { silent: true })
     } catch (err) {
       toast.error(err?.message || 'Gagal menambahkan Tilok.')
     }
@@ -653,12 +656,10 @@ export default function FasilitasiCatPengelolaMappingPage() {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div
           data-tour="tour-event-select"
-          className="flex items-center gap-2 text-xs sm:text-[13px] font-semibold text-slate-500 dark:text-slate-400 px-1 sm:px-1.5 py-1 rounded-lg w-full lg:w-auto min-w-0"
+          className="flex items-center gap-2.5 text-sm font-semibold text-slate-600 dark:text-slate-300 px-1 sm:px-1.5 py-1 rounded-lg w-full lg:w-auto min-w-0"
         >
-          <FolderKanban className="w-4 h-4 text-slate-400 shrink-0" />
           <span className="shrink-0">Kegiatan</span>
-          <span className="shrink-0">/</span>
-          <div className="flex-1 min-w-0 sm:flex-none sm:w-64">
+          <div className="flex-1 min-w-0 sm:flex-none sm:w-72">
             <SearchableSelect
               compact
               isClearable={false}
@@ -675,11 +676,11 @@ export default function FasilitasiCatPengelolaMappingPage() {
             <button
               type="button"
               onClick={() => setShowMutationLog(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer"
             >
               <History className="w-4 h-4 text-[#175CD3]" />
               <span>Riwayat Mutasi</span>
-              <span className="px-1.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-[#175CD3] dark:text-blue-300 text-[11px] font-bold tabular-nums">
+              <span className="px-1.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-[#175CD3] dark:text-blue-300 text-xs font-bold tabular-nums">
                 {mutationLogs.length}
               </span>
             </button>
@@ -688,7 +689,7 @@ export default function FasilitasiCatPengelolaMappingPage() {
             <button
               type="button"
               onClick={() => setShowGapModal(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-amber-300/70 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-amber-300/70 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer"
               title="Lihat daftar lokasi yang kuota petugasnya belum lengkap"
             >
               <AlertCircle className="w-4 h-4" />
@@ -700,7 +701,7 @@ export default function FasilitasiCatPengelolaMappingPage() {
             type="button"
             data-tour="tour-btn-export"
             onClick={handleExportExcel}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer"
           >
             <Download className="w-4 h-4 text-emerald-600" />
             <span>Unduh Excel</span>
@@ -710,7 +711,7 @@ export default function FasilitasiCatPengelolaMappingPage() {
             type="button"
             data-tour="tour-btn-sync"
             onClick={handleSyncToTimCat}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer"
           >
             <RefreshCw className="w-4 h-4 text-[#175CD3]" />
             <span>Sinkron ke Tim CAT</span>
@@ -720,7 +721,7 @@ export default function FasilitasiCatPengelolaMappingPage() {
             type="button"
             data-tour="tour-btn-add-tilok"
             onClick={() => handleOpenAddTilok('persiapan')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#175CD3] hover:bg-[#1249A8] text-white text-xs sm:text-[13px] font-bold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#175CD3] hover:bg-[#1249A8] text-white text-[13px] sm:text-sm font-bold transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Tambah Tilok</span>
@@ -751,7 +752,7 @@ export default function FasilitasiCatPengelolaMappingPage() {
               {onlineUsers.slice(0, 4).map((u, idx) => (
                 <span
                   key={u.nip}
-                  className={`relative w-7 h-7 rounded-full border-2 border-white dark:border-slate-900 text-white flex items-center justify-center text-[11px] font-semibold ${
+                  className={`relative w-7 h-7 rounded-full border-2 border-white dark:border-slate-900 text-white flex items-center justify-center text-xs font-semibold ${
                     idx === 0 ? 'bg-emerald-600' : 'bg-[#175CD3]'
                   }`}
                 >
@@ -760,7 +761,7 @@ export default function FasilitasiCatPengelolaMappingPage() {
                 </span>
               ))}
               {onlineUsers.length > 4 && (
-                <span className="w-7 h-7 rounded-full border-2 border-white dark:border-slate-900 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center text-[11px] font-semibold hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors">
+                <span className="w-7 h-7 rounded-full border-2 border-white dark:border-slate-900 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center text-xs font-semibold hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors">
                   +{onlineUsers.length - 4}
                 </span>
               )}
@@ -768,7 +769,7 @@ export default function FasilitasiCatPengelolaMappingPage() {
 
             {/* Hover Preview Popover */}
             <div className="pointer-events-none opacity-0 group-hover/presence:opacity-100 transition-opacity duration-150 absolute left-0 sm:left-auto sm:right-0 top-9 z-40 w-60 max-w-[85vw] rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg p-3 space-y-2">
-              <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
                 <span>Sedang Mengakses ({onlineUsers.length})</span>
                 <span className="text-[#175CD3] dark:text-blue-400">Klik untuk detail</span>
               </div>
@@ -778,7 +779,7 @@ export default function FasilitasiCatPengelolaMappingPage() {
                     <span className="font-semibold text-slate-800 dark:text-slate-100 truncate">
                       {u.nama}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-600 dark:text-emerald-400 shrink-0">
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400 shrink-0">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                       Aktif
                     </span>
@@ -1019,17 +1020,17 @@ export default function FasilitasiCatPengelolaMappingPage() {
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5 mt-1">
                       {missKoor > 0 && (
-                        <span className="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold">
+                        <span className="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">
                           Kurang {missKoor} Koordinator
                         </span>
                       )}
                       {missIt > 0 && (
-                        <span className="px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-[#175CD3] dark:text-blue-300 text-[11px] font-semibold">
+                        <span className="px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-[#175CD3] dark:text-blue-300 text-xs font-semibold">
                           Kurang {missIt} IT
                         </span>
                       )}
                       {missPengawas > 0 && (
-                        <span className="px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 text-[11px] font-semibold">
+                        <span className="px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 text-xs font-semibold">
                           Kurang {missPengawas} Pengawas
                         </span>
                       )}
@@ -1098,11 +1099,11 @@ export default function FasilitasiCatPengelolaMappingPage() {
                   </div>
 
                   <div className="text-right shrink-0">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                       {u.lastSeenText || 'Sedang aktif'}
                     </span>
-                    <div className="text-[11px] text-slate-400 mt-0.5">{u.peran || 'Tim CAT'}</div>
+                    <div className="text-xs text-slate-400 mt-0.5">{u.peran || 'Tim CAT'}</div>
                   </div>
                 </div>
               ))}

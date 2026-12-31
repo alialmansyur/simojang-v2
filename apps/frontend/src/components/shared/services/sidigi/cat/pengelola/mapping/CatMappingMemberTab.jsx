@@ -258,7 +258,7 @@ export function CatMappingMemberTab({
                 setAvailabilityTab(tab.id)
                 setPage(1)
               }}
-              className={`px-2 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold whitespace-nowrap text-center transition-colors cursor-pointer ${
+              className={`px-2 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-xs font-bold whitespace-nowrap text-center transition-colors cursor-pointer ${
                 availabilityTab === tab.id
                   ? 'bg-white dark:bg-slate-900 text-[#175CD3] dark:text-blue-400 shadow-2xs'
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
@@ -281,7 +281,7 @@ export function CatMappingMemberTab({
                 setPage(1)
               }}
               placeholder="Cari nama, NIP, domisili..."
-              className="w-full h-10 pl-10 pr-8 rounded-xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs sm:text-[13px] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-[#175CD3]"
+              className="w-full h-10 pl-10 pr-8 rounded-xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 text-[13px] sm:text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-[#175CD3]"
             />
             {search && (
               <button
@@ -346,7 +346,7 @@ export function CatMappingMemberTab({
                     <User className="w-4 h-4 text-[#175CD3] dark:text-blue-400" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white truncate">
+                    <div className="text-[13px] sm:text-sm font-bold text-slate-900 dark:text-white truncate">
                       {peg.nama}
                     </div>
                     <div className="text-xs text-slate-500 font-medium tabular-nums">
@@ -382,7 +382,7 @@ export function CatMappingMemberTab({
                         domisili_kota: peg.domisili_kota || '',
                       })
                     }
-                    className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[11px] font-semibold text-[#175CD3] dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 cursor-pointer transition-colors"
+                    className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-xs font-semibold text-[#175CD3] dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 cursor-pointer transition-colors"
                     title="Atur Domisili"
                   >
                     <Pencil className="w-3 h-3" />
@@ -463,7 +463,7 @@ export function CatMappingMemberTab({
                   />
                   {peg.jabatan_aktual && peg.jabatan_aktual !== (peg.jabatan_final || '') && (
                     <div
-                      className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 truncate max-w-full"
+                      className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 truncate max-w-full"
                       title={`Jabatan aktual (sheet SDM): ${peg.jabatan_aktual}`}
                     >
                       Aktual: {peg.jabatan_aktual}

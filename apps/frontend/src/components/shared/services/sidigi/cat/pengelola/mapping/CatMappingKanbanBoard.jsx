@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'react-toastify'
 import {
   Plus,
@@ -60,6 +60,44 @@ export function CatMappingKanbanBoard({
 
   const [draggedAssignId, setDraggedAssignId] = useState(null)
   const [dragOverCell, setDragOverCell] = useState(null)
+
+  // Drag-to-pan horizontal (ikon tangan) pada matriks Kanban
+  const scrollContainerRef = useRef(null)
+  const panStateRef = useRef({ active: false, startX: 0, scrollLeft: 0 })
+  const [isPanning, setIsPanning] = useState(false)
+
+  const handlePanMouseDown = (e) => {
+    if (e.button !== 0) return
+    const target = e.target
+    if (
+      target instanceof Element &&
+      target.closest('button, a, input, select, textarea, [draggable="true"], [role="button"]')
+    ) {
+      return
+    }
+    const el = scrollContainerRef.current
+    if (!el) return
+    panStateRef.current = {
+      active: true,
+      startX: e.clientX,
+      scrollLeft: el.scrollLeft,
+    }
+    setIsPanning(true)
+  }
+
+  const handlePanMouseMove = (e) => {
+    if (!panStateRef.current.active) return
+    const el = scrollContainerRef.current
+    if (!el) return
+    const dx = e.clientX - panStateRef.current.startX
+    el.scrollLeft = panStateRef.current.scrollLeft - dx
+  }
+
+  const stopPanning = () => {
+    if (!panStateRef.current.active) return
+    panStateRef.current.active = false
+    setIsPanning(false)
+  }
 
   // Board Quick Filter & Search
   const [boardSearch, setBoardSearch] = useState('')
@@ -432,7 +470,7 @@ export function CatMappingKanbanBoard({
             value={boardSearch}
             onChange={(e) => setBoardSearch(e.target.value)}
             placeholder="Cari tilok, nama petugas, atau NIP..."
-            className="w-full h-10 pl-10 pr-8 rounded-xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs sm:text-[13px] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-[#175CD3]"
+            className="w-full h-10 pl-10 pr-8 rounded-xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 text-[13px] sm:text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-[#175CD3]"
           />
           {boardSearch && (
             <button
@@ -469,7 +507,14 @@ export function CatMappingKanbanBoard({
 
       {/* Kanban Matrix Table */}
       <div data-tour="tour-kanban-matrix" className="rounded-2xl border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 shadow-2xs overflow-hidden">
-        <div className="overflow-x-auto clean-scrollbar">
+        <div
+          ref={scrollContainerRef}
+          onMouseDown={handlePanMouseDown}
+          onMouseMove={handlePanMouseMove}
+          onMouseUp={stopPanning}
+          onMouseLeave={stopPanning}
+          className={`overflow-x-auto clean-scrollbar ${isPanning ? 'cursor-grabbing select-none' : 'cursor-grab'}`}
+        >
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200/60 dark:border-slate-800/60">
@@ -499,7 +544,7 @@ export function CatMappingKanbanBoard({
                               {unit.title}
                             </div>
                             {unit.subtitle && (
-                              <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                              <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">
                                 {unit.subtitle}
                               </div>
                             )}
@@ -509,7 +554,7 @@ export function CatMappingKanbanBoard({
                               <button
                                 type="button"
                                 onClick={() => openAddTeamModal(tilok)}
-                                className="px-1.5 py-0.5 rounded-md text-[10px] font-bold text-[#175CD3] dark:text-blue-400 hover:bg-blue-50/70 dark:hover:bg-blue-950/40 cursor-pointer"
+                                className="px-1.5 py-0.5 rounded-md text-xs font-bold text-[#175CD3] dark:text-blue-400 hover:bg-blue-50/70 dark:hover:bg-blue-950/40 cursor-pointer"
                                 title="Tambah Tim / Gelombang di Tilok ini"
                               >
                                 + Tim
@@ -576,10 +621,12 @@ export function CatMappingKanbanBoard({
                           </div>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-1.5 mt-1.5 text-[11px] font-semibold">
-                          <span className="px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/50 text-[#175CD3] dark:text-blue-300 font-bold">
-                            {unit.timLabel}
-                          </span>
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1.5 text-xs font-semibold">
+                          {(mode === 'PER_SESI_INSTANSI' || unit.hasMultiTeams) && (
+                            <span className="px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/50 text-[#175CD3] dark:text-blue-300 font-bold">
+                              {unit.timLabel}
+                            </span>
+                          )}
                           <span className="text-slate-500 dark:text-slate-400">
                             {tilok.kapasitas_pc} PC • {formatRange(unit.startDate, unit.endDate)}
                           </span>

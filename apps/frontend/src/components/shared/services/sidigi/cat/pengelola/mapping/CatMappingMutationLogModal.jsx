@@ -121,7 +121,7 @@ export function CatMappingMutationLogModal({ isOpen, logs = [], onClose }) {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                        className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                           item.jenis_mutasi === 'ganti_petugas'
                             ? 'bg-blue-50 text-[#175CD3] dark:bg-blue-950/50 dark:text-blue-300'
                             : 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300'
@@ -136,11 +136,11 @@ export function CatMappingMutationLogModal({ isOpen, logs = [], onClose }) {
 
                     <div className="flex items-center gap-2">
                       {item.dampak_st === 'perlu_revisi_st' && (
-                        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                        <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
                           Perlu Revisi ST
                         </span>
                       )}
-                      <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                      <span className="text-xs text-slate-500 dark:text-slate-400">
                         {item.created_at} • {item.created_by}
                       </span>
                     </div>
@@ -167,7 +167,7 @@ export function CatMappingMutationLogModal({ isOpen, logs = [], onClose }) {
                   </div>
 
                   {item.alasan && (
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
                       Alasan: {item.alasan}
                     </div>
                   )}
