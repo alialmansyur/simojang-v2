@@ -566,13 +566,7 @@ export function CatMappingKanbanBoard({
                     return (
                       <th
                         key={unit.unitId}
-                        className={`group/th min-w-[276px] w-[276px] py-3.5 px-4 align-top border-r border-slate-200/60 dark:border-slate-800/60 last:border-r-0 border-t-[3px] ${
-                          isTilokFull
-                            ? 'border-t-emerald-500'
-                            : totalFilled > 0
-                              ? 'border-t-[#175CD3]'
-                              : 'border-t-slate-300 dark:border-t-slate-700'
-                        }`}
+                        className="group/th min-w-[276px] w-[276px] py-3.5 px-4 align-top border-r border-slate-200/60 dark:border-slate-800/60 last:border-r-0"
                       >
                         <div className="flex items-start justify-between gap-2 min-h-[40px]">
                           <div className="min-w-0">
