@@ -290,9 +290,29 @@ export function CatMappingKanbanBoard({
   }, [allUnits, getUnitAssignments, pegawaiMap, boardSearch, quotaFilter])
 
   const handleDragStart = (e, assignId) => {
-    setDraggedAssignId(assignId)
-    e.dataTransfer.setData('text/plain', assignId)
+    e.stopPropagation()
+    const idStr = String(assignId)
+    setDraggedAssignId(idStr)
+    e.dataTransfer.setData('text/plain', idStr)
     e.dataTransfer.effectAllowed = 'move'
+  }
+
+  const handleDragEnd = () => {
+    setDraggedAssignId(null)
+    setDragOverCell(null)
+  }
+
+  const handleContainerDragOver = (e) => {
+    if (!draggedAssignId) return
+    const el = scrollContainerRef.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    const edge = 72
+    if (e.clientX - rect.left < edge) {
+      el.scrollLeft -= 18
+    } else if (rect.right - e.clientX < edge) {
+      el.scrollLeft += 18
+    }
   }
 
   const handleDropOnCell = (e, targetRole, unit) => {
@@ -302,10 +322,10 @@ export function CatMappingKanbanBoard({
     setDraggedAssignId(null)
     if (!assignId) return
 
-    const item = assignments.find((a) => a.id === assignId)
+    const item = assignments.find((a) => String(a.id) === String(assignId))
     if (!item) return
     const itemUnitId = mode === 'PER_SESI_INSTANSI' ? item.slot_id : item.tim_id
-    if (itemUnitId === unit.unitId && item.role === targetRole) return
+    if (String(itemUnitId) === String(unit.unitId) && item.role === targetRole) return
 
     const quotas = calcTilokQuotas(unit.tilok.kapasitas_pc)
     const targetLimit = quotas[targetRole]
@@ -541,6 +561,7 @@ export function CatMappingKanbanBoard({
           onMouseMove={handlePanMouseMove}
           onMouseUp={stopPanning}
           onMouseLeave={stopPanning}
+          onDragOver={handleContainerDragOver}
           className={`overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${isPanning ? 'cursor-grabbing select-none' : 'cursor-grab'}`}
         >
           <table className="w-full border-collapse text-left">
@@ -729,8 +750,8 @@ export function CatMappingKanbanBoard({
                         className={`p-3.5 border-r border-slate-200/60 dark:border-slate-800/60 last:border-r-0 transition-colors ${
                           isOver
                             ? isFull
-                              ? 'bg-rose-50/50 dark:bg-rose-950/20'
-                              : 'bg-blue-50/50 dark:bg-blue-950/20'
+                              ? 'bg-rose-50/60 dark:bg-rose-950/25 ring-2 ring-inset ring-rose-400/50'
+                              : 'bg-blue-50/70 dark:bg-blue-950/30 ring-2 ring-inset ring-[#175CD3]/40'
                             : ''
                         }`}
                       >
@@ -787,17 +808,22 @@ export function CatMappingKanbanBoard({
                               searchLower &&
                               `${peg.nama} ${peg.nip}`.toLowerCase().includes(searchLower)
 
+                            const isDragging = String(draggedAssignId) === String(assignItem.id)
+
                             return (
                               <div
                                 key={assignItem.id}
                                 draggable
                                 onDragStart={(e) => handleDragStart(e, assignItem.id)}
+                                onDragEnd={handleDragEnd}
                                 className={`group rounded-xl border px-3 py-2.5 transition-all cursor-grab active:cursor-grabbing ${
-                                  mismatchArea
-                                    ? 'border-rose-200 bg-rose-50/50 dark:border-rose-800/70 dark:bg-rose-950/20'
-                                    : isHighlighted
-                                      ? 'border-[#175CD3] bg-blue-50/50 dark:bg-blue-950/30 ring-1 ring-[#175CD3]/30'
-                                      : 'border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-800/50 hover:border-[#175CD3]/40 hover:shadow-sm shadow-2xs'
+                                  isDragging
+                                    ? 'opacity-45 scale-[0.98] ring-2 ring-[#175CD3]/40 border-[#175CD3]/50 bg-blue-50/40 dark:bg-blue-950/20'
+                                    : mismatchArea
+                                      ? 'border-rose-200 bg-rose-50/50 dark:border-rose-800/70 dark:bg-rose-950/20'
+                                      : isHighlighted
+                                        ? 'border-[#175CD3] bg-blue-50/50 dark:bg-blue-950/30 ring-1 ring-[#175CD3]/30'
+                                        : 'border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-800/50 hover:border-[#175CD3]/40 hover:shadow-sm shadow-2xs'
                                 }`}
                               >
                                 <div className="flex items-start justify-between gap-2">
