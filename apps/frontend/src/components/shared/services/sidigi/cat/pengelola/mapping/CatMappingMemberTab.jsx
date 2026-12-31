@@ -277,7 +277,7 @@ export function CatMappingMemberTab({
           {/* Quick Role Filter Chips */}
           <div className="flex flex-wrap items-center gap-1.5">
             {[
-              { key: 'Koordinator', label: `${counts.koor} Koor`, cls: 'bg-indigo-50 text-indigo-700 border-indigo-200/70 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800/60' },
+              { key: 'Koordinator', label: `${counts.koor} Koor`, cls: 'bg-amber-50 text-amber-700 border-amber-200/70 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60' },
               { key: 'IT', label: `${counts.it} IT`, cls: 'bg-blue-50 text-[#175CD3] border-blue-200/70 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800/60' },
               { key: 'Pengawas', label: `${counts.pengawas} Pengawas`, cls: 'bg-emerald-50 text-emerald-700 border-emerald-200/70 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60' },
             ].map((chip) => {

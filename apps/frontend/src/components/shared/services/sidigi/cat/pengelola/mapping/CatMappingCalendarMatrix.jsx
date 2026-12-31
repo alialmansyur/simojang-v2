@@ -21,7 +21,7 @@ const MONTH_OPTIONS = [
 const SHORT_DAYS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab']
 
 const ROLE_AVATAR_TONE = {
-  Koordinator: 'bg-indigo-600 text-white',
+  Koordinator: 'bg-amber-500 text-white',
   IT: 'bg-[#175CD3] text-white',
   Pengawas: 'bg-emerald-600 text-white',
 }
@@ -304,7 +304,7 @@ export function CatMappingCalendarMatrix({
       <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
         <div className="flex flex-wrap items-center gap-3 text-slate-600 dark:text-slate-300 font-semibold">
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-indigo-600" />
+            <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
             <span>Koordinator</span>
           </span>
           <span className="inline-flex items-center gap-1.5">

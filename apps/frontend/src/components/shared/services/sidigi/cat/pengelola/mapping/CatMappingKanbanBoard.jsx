@@ -21,10 +21,10 @@ import {
 
 const ROLE_ACCENT = {
   Koordinator: {
-    borderLeft: 'border-l-[3px] border-l-indigo-500 dark:border-l-indigo-400',
-    dot: 'bg-indigo-500',
-    pill: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300',
-    avatar: 'bg-indigo-600',
+    borderLeft: 'border-l-[3px] border-l-amber-500 dark:border-l-amber-400',
+    dot: 'bg-amber-500',
+    pill: 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300',
+    avatar: 'bg-amber-500',
   },
   IT: {
     borderLeft: 'border-l-[3px] border-l-[#175CD3] dark:border-l-blue-400',

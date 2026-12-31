@@ -24,9 +24,9 @@ export const ROLE_META = {
     label: 'Koordinator',
     short: 'Koor',
     badgeClass:
-      'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800',
-    blockClass: 'bg-indigo-600 text-white border-indigo-700',
-    dotClass: 'bg-indigo-600',
+      'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800',
+    blockClass: 'bg-amber-500 text-white border-amber-600',
+    dotClass: 'bg-amber-500',
   },
   IT: {
     label: 'IT',
