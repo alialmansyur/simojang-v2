@@ -1033,6 +1033,19 @@ class CatTimMappingModel extends Model
             return ['ok' => false, 'code' => 422, 'message' => $quotaErr];
         }
 
+        $pegawai = $this->db->table('data_pegawai')->where('nip', $nip)->limit(1)->get()->getRowArray();
+        $petugas = $this->db->table('cfg_cat_petugas')->where('nip', $nip)->limit(1)->get()->getRowArray();
+        if ($petugas && ($petugas['bisa_bertugas'] ?? 'Ya') !== 'Ya') {
+            return ['ok' => false, 'code' => 422, 'message' => 'Petugas sedang berhalangan / tidak bisa bertugas.'];
+        }
+        $jabatanPetugas = trim((string) ($petugas['jabatan_final'] ?? ''));
+        if ($jabatanPetugas === '') {
+            return ['ok' => false, 'code' => 422, 'message' => 'Jabatan petugas pada Daftar Petugas belum ditetapkan.'];
+        }
+        if ($jabatanPetugas !== $role) {
+            return ['ok' => false, 'code' => 422, 'message' => "Jabatan terkunci: {$jabatanPetugas} hanya dapat ditempatkan pada slot {$jabatanPetugas} (tidak dapat mengisi {$role})."];
+        }
+
         $startDate = !empty($data['tugas_mulai']) ? $data['tugas_mulai'] : $jadwal['tanggal_mulai'];
         $endDate   = !empty($data['tugas_selesai']) ? $data['tugas_selesai'] : $jadwal['tanggal_selesai'];
         $bufBefore = isset($data['buffer_sebelum']) ? (int) $data['buffer_sebelum'] : (int) ($jadwal['buffer_sebelum'] ?? 0);
@@ -1054,11 +1067,6 @@ class CatTimMappingModel extends Model
             return ['ok' => false, 'code' => 409, 'message' => $check['conflict']];
         }
 
-        $pegawai = $this->db->table('data_pegawai')->where('nip', $nip)->limit(1)->get()->getRowArray();
-        $petugas = $this->db->table('cfg_cat_petugas')->where('nip', $nip)->limit(1)->get()->getRowArray();
-        if ($petugas && ($petugas['bisa_bertugas'] ?? 'Ya') !== 'Ya') {
-            return ['ok' => false, 'code' => 422, 'message' => 'Petugas sedang berhalangan / tidak bisa bertugas.'];
-        }
         $nama    = $petugas['nama'] ?? ($pegawai['nama'] ?? $nip);
         $now     = date('Y-m-d H:i:s');
 
@@ -1124,6 +1132,13 @@ class CatTimMappingModel extends Model
 
         $targetJadwalId = $jadwalId > 0 ? $jadwalId : (int) $existing['jadwal_id'];
         $targetRole     = in_array($role, ['Koordinator', 'IT', 'Pengawas'], true) ? $role : $existing['peran'];
+
+        $petugas        = $this->db->table('cfg_cat_petugas')->where('nip', $existing['nip'])->limit(1)->get()->getRowArray();
+        $jabatanPetugas = trim((string) ($petugas['jabatan_final'] ?? ''));
+        $lockedRole     = $jabatanPetugas !== '' ? $jabatanPetugas : (string) $existing['peran'];
+        if ($lockedRole !== $targetRole) {
+            return ['ok' => false, 'code' => 422, 'message' => "Jabatan terkunci: {$lockedRole} hanya dapat ditempatkan pada slot {$lockedRole} (tidak dapat dipindah ke {$targetRole})."];
+        }
 
         $jadwal = $this->db->table('txn_cat_jadwal')->where('id', $targetJadwalId)->limit(1)->get()->getRowArray();
         if (!$jadwal) {
@@ -1302,6 +1317,11 @@ class CatTimMappingModel extends Model
             if ($pegBaru && ($pegBaru['bisa_bertugas'] ?? 'Ya') !== 'Ya') {
                 $this->db->transRollback();
                 return ['ok' => false, 'code' => 422, 'message' => 'Petugas pengganti sedang berhalangan / tidak bisa bertugas.'];
+            }
+            $jabatanBaru = trim((string) ($pegBaru['jabatan_final'] ?? ''));
+            if ($jabatanBaru !== (string) $oldAssign['peran']) {
+                $this->db->transRollback();
+                return ['ok' => false, 'code' => 422, 'message' => "Jabatan terkunci: petugas pengganti harus memiliki jabatan {$oldAssign['peran']}."];
             }
             $namaBaru = $pegBaru['nama'] ?? $nipBaru;
         } elseif ($jenisMutasi === 'pindah_tilok') {

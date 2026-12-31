@@ -23,8 +23,14 @@ export function CatMappingMutationModal({
   )
 
   const replacementOptions = useMemo(() => {
+    const requiredRole = assignment?.role || ''
     return pegawaiList
-      .filter((p) => p.bisa_bertugas === 'Ya' && p.nip !== assignment?.nip)
+      .filter(
+        (p) =>
+          p.bisa_bertugas === 'Ya' &&
+          p.nip !== assignment?.nip &&
+          (!requiredRole || p.jabatan_final === requiredRole)
+      )
       .map((p) => ({
         value: p.nip,
         label: `${p.nama} (${p.jabatan_final || 'Belum dipetakan'})`,

@@ -327,6 +327,15 @@ export function CatMappingKanbanBoard({
     const itemUnitId = mode === 'PER_SESI_INSTANSI' ? item.slot_id : item.tim_id
     if (String(itemUnitId) === String(unit.unitId) && item.role === targetRole) return
 
+    const pegInfo = pegawaiMap.get(item.nip)
+    const lockedRole = pegInfo?.jabatan_final || item.role
+    if (lockedRole !== targetRole) {
+      toast.warning(
+        `Jabatan terkunci: ${pegInfo?.nama || item.nip} (${lockedRole}) hanya dapat ditempatkan pada slot ${lockedRole}.`
+      )
+      return
+    }
+
     const quotas = calcTilokQuotas(unit.tilok.kapasitas_pc)
     const targetLimit = quotas[targetRole]
     const currentCount = getUnitAssignments(unit).filter((a) => a.role === targetRole).length
@@ -496,6 +505,7 @@ export function CatMappingKanbanBoard({
     if (!pickerCell) return []
     const q = pickerSearch.trim().toLowerCase()
     return eligiblePool.filter((p) => {
+      if (p.jabatan_final !== pickerCell.role) return false
       if (pickerTimKerja !== 'Semua Tim Kerja' && p.tim_kerja !== pickerTimKerja) return false
       if (q) {
         const hay = `${p.nama} ${p.nip} ${p.tim_kerja} ${p.domisili_kota}`.toLowerCase()
@@ -504,6 +514,13 @@ export function CatMappingKanbanBoard({
       return true
     })
   }, [pickerCell, eligiblePool, pickerSearch, pickerTimKerja])
+
+  const draggedLockedRole = useMemo(() => {
+    if (!draggedAssignId) return null
+    const item = assignments.find((a) => String(a.id) === String(draggedAssignId))
+    if (!item) return null
+    return pegawaiMap.get(item.nip)?.jabatan_final || item.role || null
+  }, [draggedAssignId, assignments, pegawaiMap])
 
   const searchLower = boardSearch.trim().toLowerCase()
 
@@ -735,12 +752,16 @@ export function CatMappingKanbanBoard({
                     const cellKey = `${role}::${unit.unitId}`
                     const isOver = dragOverCell === cellKey
                     const isFull = cellAssignments.length >= target
+                    const isRoleMismatch = Boolean(draggedLockedRole && draggedLockedRole !== role)
 
                     return (
                       <td
                         key={cellKey}
                         onDragOver={(e) => {
                           e.preventDefault()
+                          if (isRoleMismatch) {
+                            e.dataTransfer.dropEffect = 'none'
+                          }
                           if (dragOverCell !== cellKey) setDragOverCell(cellKey)
                         }}
                         onDragLeave={() => {
@@ -749,7 +770,7 @@ export function CatMappingKanbanBoard({
                         onDrop={(e) => handleDropOnCell(e, role, unit)}
                         className={`p-3.5 border-r border-slate-200/60 dark:border-slate-800/60 last:border-r-0 transition-colors ${
                           isOver
-                            ? isFull
+                            ? isFull || isRoleMismatch
                               ? 'bg-rose-50/60 dark:bg-rose-950/25 ring-2 ring-inset ring-rose-400/50'
                               : 'bg-blue-50/70 dark:bg-blue-950/30 ring-2 ring-inset ring-[#175CD3]/40'
                             : ''
@@ -919,7 +940,7 @@ export function CatMappingKanbanBoard({
                   Tambah {pickerCell.role} — {pickerCell.tilok.nama}
                 </h3>
                 <p className="text-xs text-slate-500 mt-1">
-                  Jadwal otomatis mengikuti tilok, atau sesuaikan tanggal di bawah sebelum memilih petugas.
+                  Menampilkan petugas jabatan <span className="font-semibold text-slate-700 dark:text-slate-200">{pickerCell.role}</span>. Jadwal otomatis mengikuti tilok, atau sesuaikan tanggal di bawah.
                 </p>
               </div>
               <button
