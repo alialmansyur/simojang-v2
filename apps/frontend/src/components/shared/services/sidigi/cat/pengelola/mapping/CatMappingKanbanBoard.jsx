@@ -628,7 +628,7 @@ export function CatMappingKanbanBoard({
           onMouseMove={handlePanMouseMove}
           onMouseUp={stopPanning}
           onMouseLeave={stopPanning}
-          className={`overflow-x-auto clean-scrollbar ${isPanning ? 'cursor-grabbing select-none' : 'cursor-grab'}`}
+          className={`overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${isPanning ? 'cursor-grabbing select-none' : 'cursor-grab'}`}
         >
           <table className="w-full border-collapse text-left">
             <thead>

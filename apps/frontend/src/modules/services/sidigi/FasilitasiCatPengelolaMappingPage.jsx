@@ -652,9 +652,9 @@ export default function FasilitasiCatPengelolaMappingPage() {
 
   return (
     <div className="h-[100dvh] overflow-y-auto clean-scrollbar bg-[#F7F9FC] dark:bg-[#0B111E] px-4 sm:px-6 lg:px-8 py-4 space-y-4">
-      {/* Compact SaaS Top Header: Judul + Pemilih Kegiatan + Utilitas & Aksi Utama */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4 min-w-0">
+      {/* Compact SaaS Top Header: Judul + Pemilih Kegiatan di bawahnya + Utilitas & Aksi Utama */}
+      <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-3">
+        <div className="flex flex-col gap-2 min-w-0">
           <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight shrink-0">
             Pemetaan Petugas
           </h1>
@@ -663,7 +663,6 @@ export default function FasilitasiCatPengelolaMappingPage() {
             data-tour="tour-event-select"
             className="flex items-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-300 min-w-0"
           >
-            <span className="text-slate-400 dark:text-slate-500 font-medium shrink-0 hidden sm:inline">•</span>
             <span className="shrink-0 text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
               Kegiatan
             </span>
