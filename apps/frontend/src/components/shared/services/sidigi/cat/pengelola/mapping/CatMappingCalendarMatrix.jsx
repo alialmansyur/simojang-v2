@@ -325,13 +325,13 @@ export function CatMappingCalendarMatrix({
         </span>
       </div>
 
-      {/* Calendar Matrix Table */}
+      {/* Calendar Matrix Table (Fixed Sticky Header + Vertical & Horizontal Scroll) */}
       <div data-tour="tour-schedule-calendar" className="rounded-2xl border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 shadow-2xs overflow-hidden">
-        <div className="overflow-x-auto clean-scrollbar">
+        <div className="max-h-[calc(100dvh-290px)] min-h-[380px] overflow-auto clean-scrollbar">
           <table className="w-full border-collapse text-left">
-            <thead>
-              <tr className="bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200/60 dark:border-slate-800/60">
-                <th className="sticky left-0 z-20 min-w-[160px] max-w-[160px] w-[160px] sm:min-w-[230px] sm:max-w-[230px] sm:w-[230px] lg:min-w-[270px] lg:max-w-[270px] lg:w-[270px] bg-slate-50 dark:bg-slate-900 py-3 px-3 sm:px-4 text-xs font-semibold text-slate-600 dark:text-slate-300 border-r border-slate-200/60 dark:border-slate-800/60">
+            <thead className="sticky top-0 z-20">
+              <tr className="bg-slate-50 dark:bg-slate-900 border-b border-slate-200/60 dark:border-slate-800/60">
+                <th className="sticky top-0 left-0 z-30 min-w-[160px] max-w-[160px] w-[160px] sm:min-w-[230px] sm:max-w-[230px] sm:w-[230px] lg:min-w-[270px] lg:max-w-[270px] lg:w-[270px] bg-slate-50 dark:bg-slate-900 py-3 px-3 sm:px-4 text-xs font-semibold text-slate-600 dark:text-slate-300 border-r border-slate-200/60 dark:border-slate-800/60">
                   Pegawai
                 </th>
                 {dayHeaders.map((dh) => (
@@ -339,10 +339,10 @@ export function CatMappingCalendarMatrix({
                     key={dh.day}
                     className={`min-w-[44px] py-2.5 px-1.5 text-center border-r border-slate-100 dark:border-slate-800/50 last:border-r-0 relative ${
                       dh.isToday
-                        ? 'bg-blue-50/80 dark:bg-blue-950/40 text-[#175CD3] dark:text-blue-300'
+                        ? 'bg-blue-50 dark:bg-slate-800 text-[#175CD3] dark:text-blue-300'
                         : dh.isWeekend
-                          ? 'bg-rose-50/40 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400'
-                          : 'text-slate-600 dark:text-slate-300'
+                          ? 'bg-rose-50 dark:bg-slate-800 text-rose-600 dark:text-rose-400'
+                          : 'bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300'
                     }`}
                     title={dh.isToday ? 'Hari Ini' : undefined}
                   >
