@@ -34,13 +34,6 @@ const AVATAR_TONES = [
   'bg-rose-600 text-white',
 ]
 
-const COL_TOP_BORDER = {
-  akan_datang: 'border-t-[3px] border-t-slate-400 dark:border-t-slate-600',
-  persiapan: 'border-t-[3px] border-t-amber-500',
-  berjalan: 'border-t-[3px] border-t-[#175CD3]',
-  selesai: 'border-t-[3px] border-t-emerald-500',
-}
-
 export function CatMappingStatusBoardTab({
   tilokList = [],
   pegawaiList = [],
@@ -93,8 +86,6 @@ export function CatMappingStatusBoardTab({
             }}
             onDrop={(e) => handleDrop(e, col.id)}
             className={`rounded-2xl p-3 transition-colors min-h-[340px] border border-slate-200/60 dark:border-slate-800/60 ${
-              COL_TOP_BORDER[col.id] || 'border-t-[3px] border-t-slate-400'
-            } ${
               isOver
                 ? 'bg-blue-50/60 dark:bg-blue-950/25 ring-1 ring-[#175CD3]/30'
                 : 'bg-slate-100/60 dark:bg-slate-900/50'

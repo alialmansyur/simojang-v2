@@ -683,7 +683,7 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
 
       {/* KPI Summary Cards (Larger Typography + Accent Icons) */}
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
-        <div className="px-4 py-4 rounded-2xl border border-slate-200/70 dark:border-slate-800/80 border-t-[3px] border-t-slate-400 bg-white dark:bg-slate-900 shadow-2xs">
+        <div className="px-4 py-4 rounded-2xl border border-slate-200/70 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-2xs">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[13px] sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
               Total Sesi
@@ -697,7 +697,7 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
           </div>
         </div>
 
-        <div className="px-4 py-4 rounded-2xl border border-slate-200/70 dark:border-slate-800/80 border-t-[3px] border-t-emerald-500 bg-white dark:bg-slate-900 shadow-2xs">
+        <div className="px-4 py-4 rounded-2xl border border-slate-200/70 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-2xs">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[13px] sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
               Hadir
@@ -716,7 +716,7 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
           </div>
         </div>
 
-        <div className="px-4 py-4 rounded-2xl border border-slate-200/70 dark:border-slate-800/80 border-t-[3px] border-t-rose-500 bg-white dark:bg-slate-900 shadow-2xs">
+        <div className="px-4 py-4 rounded-2xl border border-slate-200/70 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-2xs">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[13px] sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
               Tidak Hadir
@@ -730,7 +730,7 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
           </div>
         </div>
 
-        <div className="px-4 py-4 rounded-2xl border border-slate-200/70 dark:border-slate-800/80 border-t-[3px] border-t-amber-500 bg-white dark:bg-slate-900 shadow-2xs">
+        <div className="px-4 py-4 rounded-2xl border border-slate-200/70 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-2xs">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[13px] sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
               Jadwal Ulang
@@ -744,7 +744,7 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
           </div>
         </div>
 
-        <div className="px-4 py-4 rounded-2xl border border-slate-200/70 dark:border-slate-800/80 border-t-[3px] border-t-indigo-500 bg-white dark:bg-slate-900 shadow-2xs">
+        <div className="px-4 py-4 rounded-2xl border border-slate-200/70 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-2xs">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[13px] sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
               Total Peserta
@@ -758,7 +758,7 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
           </div>
         </div>
 
-        <div className="px-4 py-4 rounded-2xl border border-slate-200/70 dark:border-slate-800/80 border-t-[3px] border-t-[#175CD3] bg-white dark:bg-slate-900 shadow-2xs">
+        <div className="px-4 py-4 rounded-2xl border border-slate-200/70 dark:border-slate-800/80 bg-white dark:bg-slate-900 shadow-2xs">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[13px] sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
               Nilai Min / Max
