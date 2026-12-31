@@ -34,6 +34,13 @@ const AVATAR_TONES = [
   'bg-rose-600 text-white',
 ]
 
+const COL_TOP_BORDER = {
+  akan_datang: 'border-t-[3px] border-t-slate-400 dark:border-t-slate-600',
+  persiapan: 'border-t-[3px] border-t-amber-500',
+  berjalan: 'border-t-[3px] border-t-[#175CD3]',
+  selesai: 'border-t-[3px] border-t-emerald-500',
+}
+
 export function CatMappingStatusBoardTab({
   tilokList = [],
   pegawaiList = [],
@@ -85,7 +92,9 @@ export function CatMappingStatusBoardTab({
               if (dragOverCol === col.id) setDragOverCol(null)
             }}
             onDrop={(e) => handleDrop(e, col.id)}
-            className={`rounded-2xl p-3 transition-colors min-h-[340px] ${
+            className={`rounded-2xl p-3 transition-colors min-h-[340px] border border-slate-200/60 dark:border-slate-800/60 ${
+              COL_TOP_BORDER[col.id] || 'border-t-[3px] border-t-slate-400'
+            } ${
               isOver
                 ? 'bg-blue-50/60 dark:bg-blue-950/25 ring-1 ring-[#175CD3]/30'
                 : 'bg-slate-100/60 dark:bg-slate-900/50'
@@ -155,19 +164,22 @@ export function CatMappingStatusBoardTab({
                       </button>
                     </div>
 
-                    {/* Line 2: Max 2 Compact Pill Tags */}
+                    {/* Line 2: Compact Pill Tags + SDM Readiness */}
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
                         {tilok.kapasitas_pc} PC
                       </span>
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                        {tilok.lokasi_kategori}
+                      </span>
                       <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold tabular-nums ${
                           isFulfilled
                             ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
-                            : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                            : 'bg-blue-50 text-[#175CD3] dark:bg-blue-950/40 dark:text-blue-300'
                         }`}
                       >
-                        {tilok.lokasi_kategori}
+                        {tilokAssignments.length}/{totalTarget} Petugas
                       </span>
                     </div>
 

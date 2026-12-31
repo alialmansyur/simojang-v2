@@ -1,7 +1,14 @@
 import { useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react'
 import { SearchableSelect } from '../../../../../../ui/SearchableSelect'
-import { calcTilokQuotas } from './mappingMockData'
+import { calcTilokQuotas, computeAutoTilokStatus } from './mappingMockData'
+
+const STATUS_BAR_TONES = {
+  akan_datang: 'bg-slate-600 dark:bg-slate-700',
+  persiapan: 'bg-amber-500',
+  berjalan: 'bg-[#175CD3]',
+  selesai: 'bg-emerald-600',
+}
 
 const MONTH_OPTIONS = [
   { value: 1, label: 'Januari' },
@@ -319,6 +326,9 @@ export function CatMappingTimelineTab({
                         (!a.tim_id || a.tim_id === team.id)
                     ).length
                     const isFull = totalFilled >= totalTarget
+                    const autoStatus = computeAutoTilokStatus(tilok)
+                    const barTone = isFull ? 'bg-emerald-600' : (STATUS_BAR_TONES[autoStatus] || 'bg-[#175CD3]')
+                    const isLuarKota = tilok.lokasi_kategori === 'Luar Kota'
                     const span = getTilokMonthSpan(
                       {
                         tanggal_mulai: team.tanggal_mulai || tilok.tanggal_mulai,
@@ -356,14 +366,25 @@ export function CatMappingTimelineTab({
                         <td className="sticky left-0 z-10 bg-white dark:bg-slate-900 py-2 px-4 border-r border-slate-200/60 dark:border-slate-800/60">
                           {tIdx === 0 ? (
                             <div className="flex items-center justify-between gap-2">
-                              <button
-                                type="button"
-                                onClick={() => onOpenTilokRekap?.(tilok)}
-                                className="text-[13px] font-semibold text-slate-900 dark:text-white hover:text-[#175CD3] dark:hover:text-blue-400 truncate max-w-[185px] text-left cursor-pointer"
-                                title="Klik untuk lihat rekap harian tilok"
-                              >
-                                {tilok.nama}
-                              </button>
+                              <div className="min-w-0">
+                                <button
+                                  type="button"
+                                  onClick={() => onOpenTilokRekap?.(tilok)}
+                                  className="text-[13px] font-semibold text-slate-900 dark:text-white hover:text-[#175CD3] dark:hover:text-blue-400 truncate max-w-[170px] block text-left cursor-pointer"
+                                  title="Klik untuk lihat rekap harian tilok"
+                                >
+                                  {tilok.nama}
+                                </button>
+                                <span
+                                  className={`inline-block mt-0.5 text-xs font-medium ${
+                                    isLuarKota
+                                      ? 'text-amber-600 dark:text-amber-400'
+                                      : 'text-slate-400 dark:text-slate-500'
+                                  }`}
+                                >
+                                  {isLuarKota ? 'Luar Kota' : 'Dalam Kota'}
+                                </span>
+                              </div>
                               <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold shrink-0">
                                 {tilok.kapasitas_pc} PC
                               </span>
@@ -379,7 +400,7 @@ export function CatMappingTimelineTab({
                                 key={`empty-${team.id}-${cell.day}`}
                                 className={`border-r border-slate-100 dark:border-slate-800/50 last:border-r-0 ${
                                   dh?.isToday
-                                    ? 'bg-blue-50/30 dark:bg-blue-950/20'
+                                    ? 'bg-blue-50/40 dark:bg-blue-950/25 border-l-2 border-l-[#175CD3]'
                                     : dh?.isWeekend
                                       ? 'bg-rose-50/20 dark:bg-rose-950/10'
                                       : ''
@@ -398,9 +419,7 @@ export function CatMappingTimelineTab({
                                 type="button"
                                 onClick={() => onOpenTilokRekap?.(tilok)}
                                 title={`Klik untuk lihat rekap harian ${tilok.nama}`}
-                                className={`w-full px-3 py-1.5 rounded-lg text-xs font-bold text-white shadow-2xs truncate flex items-center justify-between gap-2 hover:opacity-95 transition-opacity cursor-pointer ${
-                                  isFull ? 'bg-emerald-600' : 'bg-[#175CD3]'
-                                }`}
+                                className={`w-full px-3 py-1.5 rounded-lg text-xs font-bold text-white shadow-2xs truncate flex items-center justify-between gap-2 hover:opacity-95 transition-opacity cursor-pointer ${barTone}`}
                               >
                                 <span className="truncate">
                                   {activeTeams.length > 1

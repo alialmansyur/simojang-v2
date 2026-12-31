@@ -49,7 +49,10 @@ export function CatMappingMemberTab({
   const counts = useMemo(() => {
     const yes = pegawaiList.filter((p) => p.bisa_bertugas === 'Ya').length
     const no = pegawaiList.filter((p) => p.bisa_bertugas !== 'Ya').length
-    return { all: pegawaiList.length, yes, no }
+    const koor = pegawaiList.filter((p) => p.jabatan_final === 'Koordinator').length
+    const it = pegawaiList.filter((p) => p.jabatan_final === 'IT').length
+    const pengawas = pegawaiList.filter((p) => p.jabatan_final === 'Pengawas').length
+    return { all: pegawaiList.length, yes, no, koor, it, pengawas }
   }, [pegawaiList])
 
   const filtered = useMemo(() => {
@@ -270,8 +273,36 @@ export function CatMappingMemberTab({
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative w-full sm:w-72">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Quick Role Filter Chips */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {[
+              { key: 'Koordinator', label: `${counts.koor} Koor`, cls: 'bg-indigo-50 text-indigo-700 border-indigo-200/70 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800/60' },
+              { key: 'IT', label: `${counts.it} IT`, cls: 'bg-blue-50 text-[#175CD3] border-blue-200/70 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800/60' },
+              { key: 'Pengawas', label: `${counts.pengawas} Pengawas`, cls: 'bg-emerald-50 text-emerald-700 border-emerald-200/70 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60' },
+            ].map((chip) => {
+              const active = filterJabatan === chip.key
+              return (
+                <button
+                  key={chip.key}
+                  type="button"
+                  onClick={() => {
+                    setFilterJabatan(active ? 'ALL' : chip.key)
+                    setPage(1)
+                  }}
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer tabular-nums ${
+                    active
+                      ? `${chip.cls} ring-2 ring-[#175CD3]/30`
+                      : `${chip.cls} opacity-80 hover:opacity-100`
+                  }`}
+                >
+                  {chip.label}
+                </button>
+              )
+            })}
+          </div>
+
+          <div className="relative w-full sm:w-64">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"

@@ -1,6 +1,19 @@
 import { useMemo, useState } from 'react'
 import ReactApexChart from 'react-apexcharts'
-import { Search, Download, X, RotateCcw, ArrowUpDown } from 'lucide-react'
+import {
+  Search,
+  Download,
+  X,
+  RotateCcw,
+  ArrowUpDown,
+  Layers,
+  UserCheck,
+  UserX,
+  CalendarClock,
+  Users,
+  Award,
+  BarChart3,
+} from 'lucide-react'
 import { DataTable } from '../../../../../../ui/DataTable'
 import { SearchableSelect } from '../../../../../../ui/SearchableSelect'
 import { exportToXlsx } from '../../../../../../../utils/exportXlsxTable'
@@ -28,6 +41,7 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
   const [search, setSearch] = useState('')
   const [sortBy, setSortBy] = useState({ key: 'period_date', dir: 'desc' })
   const [page, setPage] = useState(1)
+  const [showCharts, setShowCharts] = useState(true)
 
   const isDark =
     typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
@@ -645,80 +659,122 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={handleExport}
-          disabled={filteredSessions.length === 0}
-          className="inline-flex items-center gap-2 h-[38px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[13px] sm:text-sm font-bold disabled:opacity-50 cursor-pointer self-start xl:self-auto transition-colors"
-        >
-          <Download className="w-4 h-4" />
-          <span>Export Excel</span>
-        </button>
+        <div className="flex items-center gap-2 self-start xl:self-auto">
+          <button
+            type="button"
+            onClick={() => setShowCharts((prev) => !prev)}
+            className="inline-flex items-center gap-1.5 h-[38px] px-3.5 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer"
+          >
+            <BarChart3 className="w-4 h-4 text-[#175CD3]" />
+            <span>{showCharts ? 'Sembunyikan Grafik' : 'Tampilkan Grafik'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleExport}
+            disabled={filteredSessions.length === 0}
+            className="inline-flex items-center gap-2 h-[38px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[13px] sm:text-sm font-bold disabled:opacity-50 cursor-pointer transition-colors"
+          >
+            <Download className="w-4 h-4" />
+            <span>Export Excel</span>
+          </button>
+        </div>
       </div>
 
-      {/* Compact Summary Cards */}
+      {/* KPI Summary Cards (Larger Typography + Accent Icons) */}
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
-        <div className="px-4 py-3.5 rounded-2xl border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900">
-          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            Total Sesi
+        <div className="px-4 py-4 rounded-2xl border border-slate-200/70 dark:border-slate-800/80 border-t-[3px] border-t-slate-400 bg-white dark:bg-slate-900 shadow-2xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[13px] sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
+              Total Sesi
+            </span>
+            <span className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0">
+              <Layers className="w-3.5 h-3.5" />
+            </span>
           </div>
-          <div className="text-xl font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">
+          <div className="text-2xl sm:text-[26px] font-extrabold tracking-tight text-slate-900 dark:text-white mt-1.5 tabular-nums">
             {summary.totalSesi}
           </div>
         </div>
 
-        <div className="px-4 py-3.5 rounded-2xl border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900">
+        <div className="px-4 py-4 rounded-2xl border border-slate-200/70 dark:border-slate-800/80 border-t-[3px] border-t-emerald-500 bg-white dark:bg-slate-900 shadow-2xs">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <span className="text-[13px] sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
               Hadir
             </span>
-            <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/50 text-xs font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+            <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/50 text-xs font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
               {formatPct(summary.hadir, summary.totalPeserta)}
             </span>
           </div>
-          <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-nums">
-            {summary.hadir.toLocaleString('id-ID')}
+          <div className="flex items-center justify-between gap-2 mt-1.5">
+            <span className="text-2xl sm:text-[26px] font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums">
+              {summary.hadir.toLocaleString('id-ID')}
+            </span>
+            <span className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <UserCheck className="w-3.5 h-3.5" />
+            </span>
           </div>
         </div>
 
-        <div className="px-4 py-3.5 rounded-2xl border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900">
-          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            Tidak Hadir
+        <div className="px-4 py-4 rounded-2xl border border-slate-200/70 dark:border-slate-800/80 border-t-[3px] border-t-rose-500 bg-white dark:bg-slate-900 shadow-2xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[13px] sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
+              Tidak Hadir
+            </span>
+            <span className="w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+              <UserX className="w-3.5 h-3.5" />
+            </span>
           </div>
-          <div className="text-xl font-bold text-rose-600 dark:text-rose-400 mt-0.5 tabular-nums">
+          <div className="text-2xl sm:text-[26px] font-extrabold tracking-tight text-rose-600 dark:text-rose-400 mt-1.5 tabular-nums">
             {summary.tidakHadir.toLocaleString('id-ID')}
           </div>
         </div>
 
-        <div className="px-4 py-3.5 rounded-2xl border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900">
-          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            Jadwal Ulang
+        <div className="px-4 py-4 rounded-2xl border border-slate-200/70 dark:border-slate-800/80 border-t-[3px] border-t-amber-500 bg-white dark:bg-slate-900 shadow-2xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[13px] sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
+              Jadwal Ulang
+            </span>
+            <span className="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+              <CalendarClock className="w-3.5 h-3.5" />
+            </span>
           </div>
-          <div className="text-xl font-bold text-amber-600 dark:text-amber-400 mt-0.5 tabular-nums">
+          <div className="text-2xl sm:text-[26px] font-extrabold tracking-tight text-amber-600 dark:text-amber-400 mt-1.5 tabular-nums">
             {summary.reschedule.toLocaleString('id-ID')}
           </div>
         </div>
 
-        <div className="px-4 py-3.5 rounded-2xl border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900">
-          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            Total Peserta
+        <div className="px-4 py-4 rounded-2xl border border-slate-200/70 dark:border-slate-800/80 border-t-[3px] border-t-indigo-500 bg-white dark:bg-slate-900 shadow-2xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[13px] sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
+              Total Peserta
+            </span>
+            <span className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+              <Users className="w-3.5 h-3.5" />
+            </span>
           </div>
-          <div className="text-xl font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">
+          <div className="text-2xl sm:text-[26px] font-extrabold tracking-tight text-slate-900 dark:text-white mt-1.5 tabular-nums">
             {summary.totalPeserta.toLocaleString('id-ID')}
           </div>
         </div>
 
-        <div className="px-4 py-3.5 rounded-2xl border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900">
-          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            Nilai Min / Max
+        <div className="px-4 py-4 rounded-2xl border border-slate-200/70 dark:border-slate-800/80 border-t-[3px] border-t-[#175CD3] bg-white dark:bg-slate-900 shadow-2xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[13px] sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
+              Nilai Min / Max
+            </span>
+            <span className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-[#175CD3] dark:text-blue-400 flex items-center justify-center shrink-0">
+              <Award className="w-3.5 h-3.5" />
+            </span>
           </div>
-          <div className="text-xl font-bold text-[#175CD3] dark:text-blue-400 mt-0.5 tabular-nums">
+          <div className="text-2xl sm:text-[26px] font-extrabold tracking-tight text-[#175CD3] dark:text-blue-400 mt-1.5 tabular-nums">
             {summary.minScore ? `${summary.minScore} / ${summary.maxScore}` : '-'}
           </div>
         </div>
       </div>
 
-      {/* 3 Analytics Charts (tetap tampil walau data kosong/0) */}
+      {/* 3 Analytics Charts (tetap tampil walau data kosong/0, bisa di-toggle) */}
+      {showCharts && (
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="rounded-2xl border border-slate-200/60 dark:border-slate-800/60 p-4 bg-white dark:bg-slate-900">
             <h4 className="text-[13px] sm:text-sm font-bold text-slate-800 dark:text-slate-100 mb-2">
@@ -766,6 +822,7 @@ export function CatMappingRekapitulasiTab({ tilokList = [], sessions = [] }) {
             />
           </div>
         </div>
+      )}
 
       {/* DataTable */}
       <div className="space-y-2.5">

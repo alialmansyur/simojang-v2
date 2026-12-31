@@ -719,51 +719,54 @@ export default function FasilitasiCatPengelolaMappingPage() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => loadWorkspaceData(selectedSeleksiId)}
-            disabled={isLoadingData}
-            className="w-8 h-8 rounded-lg border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer disabled:opacity-60"
-            title="Muat Ulang Data"
-          >
-            <RotateCw className={`w-4 h-4 ${isLoadingData ? 'animate-spin text-[#175CD3]' : ''}`} />
-          </button>
+          {/* Segmented Utility Pill (Reload, Panduan, Theme, Fullscreen) */}
+          <div className="inline-flex items-center gap-0.5 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xs">
+            <button
+              type="button"
+              onClick={() => loadWorkspaceData(selectedSeleksiId)}
+              disabled={isLoadingData}
+              className="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer disabled:opacity-60"
+              title="Muat Ulang Data"
+            >
+              <RotateCw className={`w-4 h-4 ${isLoadingData ? 'animate-spin text-[#175CD3]' : ''}`} />
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setShowTour(true)}
-            className="w-8 h-8 rounded-lg border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer"
-            title="Panduan Halaman"
-          >
-            <HelpCircle className="w-4 h-4" />
-          </button>
+            <button
+              type="button"
+              onClick={() => setShowTour(true)}
+              className="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer"
+              title="Panduan Halaman"
+            >
+              <HelpCircle className="w-4 h-4" />
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setIsDark((prev) => !prev)}
-            className="w-8 h-8 rounded-lg border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer"
-            title={isDark ? 'Mode Terang' : 'Mode Gelap'}
-          >
-            {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
-          </button>
+            <button
+              type="button"
+              onClick={() => setIsDark((prev) => !prev)}
+              className="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer"
+              title={isDark ? 'Mode Terang' : 'Mode Gelap'}
+            >
+              {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+            </button>
 
-          <button
-            type="button"
-            onClick={handleToggleFullscreen}
-            className="w-8 h-8 rounded-lg border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer"
-            title={isFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'}
-          >
-            {isFullscreen ? (
-              <Minimize2 className="w-4 h-4 text-[#175CD3]" />
-            ) : (
-              <Maximize2 className="w-4 h-4" />
-            )}
-          </button>
+            <button
+              type="button"
+              onClick={handleToggleFullscreen}
+              className="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer"
+              title={isFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'}
+            >
+              {isFullscreen ? (
+                <Minimize2 className="w-4 h-4 text-[#175CD3]" />
+              ) : (
+                <Maximize2 className="w-4 h-4" />
+              )}
+            </button>
+          </div>
 
           <button
             type="button"
             onClick={handleBackToHub}
-            className="w-8 h-8 rounded-lg border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer"
+            className="w-10 h-10 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
             title="Kembali ke Hub Pengelola"
           >
             <LogOut className="w-4 h-4" />

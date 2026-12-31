@@ -20,6 +20,19 @@ const MONTH_OPTIONS = [
 
 const SHORT_DAYS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab']
 
+const ROLE_AVATAR_TONE = {
+  Koordinator: 'bg-indigo-600 text-white',
+  IT: 'bg-[#175CD3] text-white',
+  Pengawas: 'bg-emerald-600 text-white',
+}
+
+function getCalInitials(name = '') {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return '?'
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return `${parts[0][0] || ''}${parts[1][0] || ''}`.toUpperCase()
+}
+
 function toYmd(y, m, d) {
   return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
 }
@@ -287,6 +300,31 @@ export function CatMappingCalendarMatrix({
         </div>
       </div>
 
+      {/* Role & Today Legend */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
+        <div className="flex flex-wrap items-center gap-3 text-slate-600 dark:text-slate-300 font-semibold">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-indigo-600" />
+            <span>Koordinator</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#175CD3]" />
+            <span>IT</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
+            <span>Pengawas</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-0.5 bg-[#175CD3]" />
+            <span>Hari Ini</span>
+          </span>
+        </div>
+        <span className="text-slate-500 dark:text-slate-400 font-medium">
+          Menampilkan {filteredRows.length} petugas
+        </span>
+      </div>
+
       {/* Calendar Matrix Table */}
       <div data-tour="tour-schedule-calendar" className="rounded-2xl border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-900 shadow-2xs overflow-hidden">
         <div className="overflow-x-auto clean-scrollbar">
@@ -358,20 +396,28 @@ export function CatMappingCalendarMatrix({
                     daysInMonth
                   )
                   const role = ROLE_META[peg.jabatan_final] || ROLE_META.Pengawas
+                  const avatarTone = ROLE_AVATAR_TONE[peg.jabatan_final] || ROLE_AVATAR_TONE.Pengawas
 
                   return (
                     <tr
                       key={peg.nip}
                       className="hover:bg-slate-50/50 dark:hover:bg-slate-800/20 transition-colors"
                     >
-                      <td className="sticky left-0 z-10 bg-white dark:bg-slate-900 py-1.5 px-4 border-r border-slate-200/60 dark:border-slate-800/60">
+                      <td className="sticky left-0 z-10 bg-white dark:bg-slate-900 py-2 px-4 border-r border-slate-200/60 dark:border-slate-800/60">
                         <div className="flex items-center justify-between gap-2">
-                          <div className="min-w-0">
-                            <div className="text-[13px] font-bold text-slate-900 dark:text-white truncate max-w-[190px] leading-tight">
-                              {peg.nama}
-                            </div>
-                            <div className="text-xs font-medium text-slate-600 dark:text-slate-300 leading-tight mt-0.5 tabular-nums">
-                              NIP. {peg.nip}
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span
+                              className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${avatarTone}`}
+                            >
+                              {getCalInitials(peg.nama)}
+                            </span>
+                            <div className="min-w-0">
+                              <div className="text-[13px] font-bold text-slate-900 dark:text-white truncate max-w-[160px] leading-tight">
+                                {peg.nama}
+                              </div>
+                              <div className="text-xs font-medium text-slate-500 dark:text-slate-400 leading-tight mt-0.5 tabular-nums">
+                                NIP. {peg.nip}
+                              </div>
                             </div>
                           </div>
                           {peg.jabatan_final && (
