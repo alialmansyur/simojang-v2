@@ -989,8 +989,8 @@ export function CatMappingKanbanBoard({
               </div>
             </div>
 
-            <div className="px-5 py-3 border-b border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-              <div className="relative sm:col-span-5">
+            <div className="px-5 py-3 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row gap-2.5">
+              <div className="relative flex-1">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
@@ -1000,7 +1000,7 @@ export function CatMappingKanbanBoard({
                   className="w-full h-9 pl-9 pr-3 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs focus:outline-none focus:border-[#175CD3]"
                 />
               </div>
-              <div className="sm:col-span-4">
+              <div className="w-full sm:w-64">
                 <SearchableSelect
                   compact
                   isClearable={false}
@@ -1008,17 +1008,6 @@ export function CatMappingKanbanBoard({
                   value={pickerTimKerja}
                   onChange={(val) => setPickerTimKerja(String(val || 'Semua Tim Kerja'))}
                   placeholder="Pilih Tim Kerja..."
-                />
-              </div>
-              <div className="sm:col-span-3">
-                <SearchableSelect
-                  compact
-                  isClearable={false}
-                  isDisabled
-                  options={['Koordinator', 'IT', 'Pengawas']}
-                  value={pickerCell.role}
-                  onChange={() => {}}
-                  placeholder="Jabatan..."
                 />
               </div>
             </div>
